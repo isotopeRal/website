@@ -300,6 +300,31 @@
           }
         }
       ]
+    },
+    {
+      "id": "oberitalien",
+      "name": "Oberitalienische Seen",
+      "titel": "Tornquists Oberitalien-Führer heute",
+      "seite": "oberitalien/",
+      "farbe": "r5",
+      "text": "Riffkalke der Grigna, Galmeigruben der Bergamasker Alpen, Moränen am Iseo- und Gardasee, die Trias von Recoaro und die Fischschiefer von Bolca – 241 Stellen aus Tornquists 30 Exkursionen von 1902 (mit Baltzer und Porro), mit vollständigem Originaltext, Abbildungen und den geologischen Karten von ISPRA.",
+      "fuehrer": [
+        {
+          "id": "tornquist1902",
+          "kurz": "Tornquist 1902",
+          "titel": "Geologischer Führer durch Ober-Italien I. Das Gebirge der oberitalienischen Seen",
+          "autor": "A. Tornquist (mit A. Baltzer und C. Porro)",
+          "jahr": 1902,
+          "link": "oberitalien/",
+          "punkte": {
+            "datei": "oberitalien/index.html",
+            "skript": "tqdata",
+            "liste": "rows",
+            "lat": "la",
+            "lon": "lo"
+          }
+        }
+      ]
     }
   ]
 }
