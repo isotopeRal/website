@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="S. Rath, Erforschungsgeschichte der Eifel-Geologie (2003), und das Exkursionsheft Eifel 2013 der TU Berlin: 193 Lokalitäten von der Kalkmulde bis zum Maar auf der Karte, mit heutigem Namen, Zustand, Zugang, vollständigen Quelltexten, Abbildungen und Geologie aus der GÜK250.">
 <title>Eifel-Geologie heute</title>
+<meta name="claude:search" content="Eifel-Geologie heute: ein historischer geologischer Exkursionsführer (S. Rath · Erforschungsgeschichte der Eifel-Geologie · 2003  +  TU Berlin · Exkursion Eifel · 2013) als interaktive Karte. Links ein Inhaltsverzeichnis der Kapitel, die sich als nummerierte Route auf der Karte öffnen, eine Liste aller Stellen mit Suche und Filtern und Steckbriefe mit heutigem Zustand und Originaltext.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -418,25 +419,203 @@ dl.kv dd .sq{vertical-align:0}
 .infobtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .infobtns .infobtn{margin-top:0}
 
+/* =====================================================================
+   Neue linke Seite (gemeinsamer Baustein aller Führer)
+   Statt eines langen Filterblocks mit 225 Zeilen darunter:
+   kurzer Kopf (Titel, Suche, Filter-Knopf, Reiter) und darunter je nach Reiter
+   das Inhaltsverzeichnis der Exkursionen, eine geöffnete Exkursion als Route,
+   die flache Liste aller Stellen oder die Stellen in der Nähe.
+   ===================================================================== */
+.panel{overflow:hidden}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.ptop{padding-block:14px 0;border-bottom:1px solid var(--line);background:var(--panel);display:grid;gap:10px;flex:none;position:relative;z-index:3}
+.titlerow{display:flex;align-items:flex-start;gap:10px}
+.titlerow .tt{flex:1;min-width:0}
+.titlerow .eyebrow{margin-bottom:6px}
+.ptop h1{font-size:24px;margin:0}
+.iconbtn{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line-strong);background:transparent;color:var(--accent);font:italic 700 16px/1 var(--f-body);cursor:pointer;margin-top:2px}
+.iconbtn:hover{background:var(--accent-soft)}
+.iconbtn[aria-expanded="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.infobox{font-size:13.5px;line-height:1.45;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.infobox p{margin:0}
+.infobox p + p{margin-top:8px}
+.infobox .testhint{color:var(--warn);font-weight:600}
+.searchrow{display:flex;gap:8px;align-items:stretch}
+.searchrow .search{flex:1;min-width:0}
+.fbtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:14px}
+.fbtn[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.fbadge{font:600 11px/1 var(--f-mono);background:var(--accent);color:var(--accent-fg);border-radius:999px;padding:3px 6px}
+.active{display:flex;flex-wrap:wrap;gap:6px}
+.achip{display:inline-flex;align-items:center;gap:6px;font:600 12.5px/1.2 var(--f-ui);padding:4px 7px 4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--fg);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);cursor:pointer;max-width:100%}
+.achip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.achip b{font:700 15px/1 var(--f-ui);color:var(--accent)}
+.achip:hover{border-color:var(--accent)}
+.tabs{display:flex;margin-inline:-6px}
+.tabs button{flex:1 1 auto;font:600 14.5px/1 var(--f-ui);padding:10px 6px 11px;border:0;border-bottom:2.5px solid transparent;background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.tabs button:hover{color:var(--fg)}
+.tabs .tn{font:500 11px var(--f-mono);margin-left:5px;color:var(--muted)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+/* Filter klappen erst auf Klick auf */
+.fpanel{padding-block:14px;display:grid;gap:14px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--accent) 5%,var(--panel))}
+.fpfoot{display:flex;justify-content:space-between;gap:8px}
+
+/* Reiter „Exkursionen“: Inhaltsverzeichnis */
+.vhead{padding-block:12px 0;font-size:13px;color:var(--muted);line-height:1.4}
+.vhead b{color:var(--fg);font-weight:600;font-family:var(--f-mono);font-size:12.5px}
+.gh{font:600 11px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 4px}
+.exl{list-style:none;margin:0;padding:0 8px 0 max(8px,env(safe-area-inset-left,0px))}
+.exc{width:100%;display:grid;grid-template-columns:32px 1fr auto;gap:11px;align-items:center;text-align:left;padding:7px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--fg);cursor:pointer;font:inherit}
+.exc:hover,.exc:focus-visible{background:var(--accent-soft);border-color:var(--line)}
+.exc:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+.exn{width:30px;height:30px;border-radius:7px;background:var(--c);color:var(--halo);display:grid;place-items:center;font:700 15px/1 var(--f-display);flex:none}
+.ext{display:block;font:600 15.5px/1.2 var(--f-display)}
+.exm{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.exm b{color:var(--fg);font-weight:600}
+.bar{display:flex;gap:1px;height:5px;border-radius:3px;overflow:hidden;margin-top:6px;background:var(--line)}
+.bar i{display:block;background:var(--c);min-width:2px}
+.chev{color:var(--muted);font-size:20px;line-height:1;padding-right:2px}
+.exc.dim{opacity:.38}
+.exc.dim .bar{visibility:hidden}
+
+/* Geöffnete Exkursion: Stellen als Route */
+.exhead{padding-block:12px 14px;border-bottom:1px solid var(--line);display:grid;gap:9px}
+.linkbtn{justify-self:start;border:0;background:none;color:var(--accent);font:600 14px var(--f-ui);padding:2px 0;cursor:pointer}
+.linkbtn:hover{text-decoration:underline}
+.exhrow{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start}
+.exhrow .exn{width:40px;height:40px;font-size:21px;border-radius:9px}
+.exhead h2{font:700 24px/1.08 var(--f-display);margin:0;text-wrap:balance}
+.exhead .ttl2{margin:5px 0 0;font:400 14.5px/1.4 var(--f-body);color:var(--muted)}
+.exmeta{margin:0;font:500 12.5px/1.4 var(--f-mono);color:var(--muted)}
+.route{list-style:none;margin:0;padding:0 0 8px}
+.rseg{position:sticky;top:0;z-index:2;background:var(--panel);padding:11px 16px 6px max(16px,env(safe-area-inset-left,0px));font:600 11px/1.3 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
+.stop{display:grid;grid-template-columns:26px 1fr auto;gap:11px;align-items:start;padding:7px 16px 7px max(16px,env(safe-area-inset-left,0px));cursor:pointer;position:relative}
+.stop::before{content:"";position:absolute;left:calc(max(16px,env(safe-area-inset-left,0px)) + 12px);top:0;bottom:0;width:2px;background:color-mix(in srgb,var(--rc) 30%,transparent)}
+.rseg + .stop::before{top:14px}
+.stop .num{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;background:var(--c);color:var(--halo);display:grid;place-items:center;font:700 12px/1 var(--f-mono);box-shadow:0 0 0 3px var(--panel)}
+.stop .num.approx{background:var(--panel);color:var(--c);box-shadow:inset 0 0 0 2px var(--c),0 0 0 3px var(--panel)}
+.stop .t{font:600 15px/1.25 var(--f-display);padding-top:4px;overflow-wrap:anywhere}
+.stop .nr{padding-top:6px}
+.stop:hover,.stop[aria-current="true"]{background:var(--accent-soft)}
+.stop:hover .num,.stop[aria-current="true"] .num{box-shadow:0 0 0 3px var(--accent-soft)}
+.stop:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.stop.off{opacity:.38}
+.exnav{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:12px 16px 24px max(16px,env(safe-area-inset-left,0px));border-top:1px solid var(--line)}
+.exnav .btn{max-width:49%;text-align:left;line-height:1.3}
+.exnav .btn:last-child{text-align:right}
+
+/* Reiter „Alle Stellen“ und „In der Nähe“ */
+.resbar{position:static;flex-wrap:wrap}
+.swl{display:flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer;white-space:nowrap;color:var(--fg)}
+.swl input{accent-color:var(--accent);width:15px;height:15px;margin:0}
+.nearrow{padding-block:12px 0}
+.tourhd{position:sticky;top:0;z-index:2;cursor:pointer;align-items:center}
+.tourhd .tl{flex:1;min-width:0;color:var(--fg)}
+.tourhd .go{font:600 12px var(--f-ui);color:var(--accent);white-space:nowrap}
+.tourhd:hover .go{text-decoration:underline}
+.list .item{padding-block:7px}
+.item .s.snip,.stop .s.snip{font:400 13px/1.4 var(--f-body);color:var(--muted);margin-top:3px}
+mark{background:color-mix(in srgb,var(--warn) 32%,transparent);color:inherit;border-radius:2px;padding:0 1px}
+
+/* Steckbrief: Blättern innerhalb der Exkursion */
+.dtop{gap:6px}
+.stepper{display:flex;align-items:center;gap:4px}
+.stepper .count{min-width:4.4em;text-align:center}
+.btn.stepbtn{width:34px;padding:5px 0;text-align:center;font-size:17px;line-height:1}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:disabled:hover{background:transparent}
+.crumb{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--c) 9%,var(--panel));padding-block:8px;font:600 14px/1.3 var(--f-ui);color:var(--fg);cursor:pointer;flex:none}
+.crumb:hover{background:color-mix(in srgb,var(--c) 16%,var(--panel))}
+.crumb .cn{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:5px;background:var(--c);color:var(--halo);font:700 11.5px var(--f-mono);margin-right:8px;vertical-align:-5px}
+.crumb small{color:var(--muted);font-weight:500;font-size:13px}
+
+/* Nummern der Stellen auf der Karte */
+.numicon{background:none;border:0}
+.numicon span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c);color:var(--halo);font:700 11px/1 var(--f-mono);box-shadow:0 0 0 2px var(--halo),0 1px 4px rgba(0,0,0,.35);transition:transform .12s}
+.numicon span.approx{background:var(--halo);color:var(--c);box-shadow:inset 0 0 0 2px var(--c),0 1px 4px rgba(0,0,0,.35)}
+.numicon span.off{opacity:.45}
+.numicon span.sel{transform:scale(1.3);box-shadow:0 0 0 2px var(--halo),0 0 0 4.5px var(--accent),0 1px 4px rgba(0,0,0,.35)}
+.numicon:hover span{transform:scale(1.18)}
+@media (prefers-reduced-motion:reduce){.numicon span{transition:none}}
+
+
+/* Handy: Seitenleiste wird zum hochziehbaren Blatt über der Karte */
+.grab{display:none}
+@media (max-width:760px){
+  .app{display:block;position:relative}
+  #map{position:absolute;inset:0;height:auto}
+  .panel{position:fixed;left:0;right:0;bottom:0;height:var(--sh,50dvh);z-index:1100;border-top:0;border-radius:14px 14px 0 0;box-shadow:0 -4px 22px rgba(0,0,0,.2);transition:height .22s ease}
+  .panel.dragging{transition:none}
+  .grab{display:flex;justify-content:center;align-items:center;height:22px;cursor:grab;touch-action:none;flex:none}
+  .grab span{width:42px;height:5px;border-radius:3px;background:var(--line-strong)}
+  .ptop{padding-top:0;gap:8px}
+  .ptop h1{font-size:19px}
+  .titlerow .eyebrow{display:none}
+  .detail{top:22px}
+  .leaflet-bottom{bottom:var(--peek,150px)}
+  .tabs button{font-size:14px}
+}
+@media (max-width:760px) and (prefers-reduced-motion:reduce){.panel{transition:none}}
+
+/* Ergänzungen für alle Führer */
+.sb-legacy,.sb-legacy-box{display:none!important}
+.searchrow .search .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+.searchrow .search input{padding-block:9px}
+.exc{grid-template-columns:auto minmax(0,1fr) auto}
+.exn{min-width:30px;width:auto;padding:0 5px}
+.exn.long{font-size:12px;font-family:var(--f-mono)}
+.exhrow{grid-template-columns:auto minmax(0,1fr)}
+.exhrow .exn{min-width:40px}
+.exhrow .exn.long{font-size:13px}
+.crumb .cn{width:auto;min-width:21px;padding:0 4px}
+.exl.nogh{margin-top:8px}
+.route.noline .stop::before{display:none}
+.tourhd{display:flex;gap:8px;align-items:center;padding:12px 16px 6px max(16px,env(safe-area-inset-left,0px));font:600 13px/1.3 var(--f-display);color:var(--muted);border-bottom:1px solid var(--line);background:var(--bg)}
+.tourhd .rn{font:700 13px var(--f-mono);color:var(--c);min-width:2.2em}
+.sblist{list-style:none;margin:0;padding:0}
+.nearrow{display:flex;align-items:center;gap:8px;font-size:14px}
+.nearrow select{width:auto;flex:1}
+.dist{font:500 12px var(--f-mono);color:var(--accent);padding-top:3px;white-space:nowrap}
+.infobox .eyebrow.uplink{display:inline-block;margin-bottom:8px}
+.titlerow .uplink{display:block;margin-bottom:6px;color:var(--accent);text-decoration:none}
+.exhead h2.long{font-size:20px}
 </style>
 </head>
 <body>
 <div class="app">
-  <aside class="panel" aria-label="Filter und Ergebnisliste">
-    <div class="panel-scroll" id="scroller">
-      <header class="head pad">
-        <a class="eyebrow uplink" href="../">← Alle geologischen Führer</a>
-        <div class="eyebrow" style="margin-bottom:8px">S. Rath · Erforschungsgeschichte der Eifel-Geologie · 2003 &nbsp;+&nbsp; TU Berlin · Exkursion Eifel · 2013</div>
-        <h1>Eifel-Geologie heute</h1>
+  <aside class="panel" id="panel" aria-label="Kapitel und Lokalitäten">
+    <div class="grab" id="grab" role="button" tabindex="0" aria-label="Liste größer oder kleiner ziehen"><span></span></div>
+    <div class="ptop pad">
+      <div class="titlerow">
+        <div class="tt">
+          <a class="eyebrow uplink" href="../">← Alle geologischen Führer</a>
+          <div class="eyebrow">S. Rath · Erforschungsgeschichte der Eifel-Geologie · 2003 &nbsp;+&nbsp; TU Berlin · Exkursion Eifel · 2013</div>
+          <h1>Eifel-Geologie heute</h1>
+        </div>
+        <button class="iconbtn" id="infoToggle" type="button" aria-expanded="false" aria-controls="infoBox" title="Über den Führer">i</button>
+      </div>
+      <div class="infobox" id="infoBox" hidden>
         <p id="sub">Richtprofile, Typlokalitäten, Kalkmulden, Maare, Laacher-See-Tephra, Gruben und Museen aus Raths Forschungsgeschichte und dem Exkursionsheft 2013 – mit heutigem Namen, Zustand und Zugang. Klick auf einen Punkt öffnet den Steckbrief.</p>
-        <div class="infobtns"><button class="btn infobtn" id="infoBtn" type="button">Quellen, Namen und Methode</button><button class="btn infobtn" id="heftAll" type="button">Exkursionsheft 2013 lesen</button></div>
-      </header>
-      <section class="filters pad" aria-label="Filter">
+        <div class="infobtns"><button class="btn infobtn infobtn" id="infoBtn" type="button">Quellen, Namen und Methode</button><button class="btn infobtn infobtn" id="heftAll" type="button">Exkursionsheft 2013 lesen</button></div>
+      </div>
+      <div class="searchrow">
         <div class="search">
           <label class="lbl" for="q">Suche · auch in den Originaltexten</label>
-          <input id="q" type="search" placeholder="Ort, Schichtname, Forscher, Gestein …" autocomplete="off">
+          <input aria-label="Suche, auch im Originaltext" id="q" type="search" placeholder="Ort, Schichtname, Forscher, Gestein …" autocomplete="off">
           <button class="clear" id="qclear" type="button" aria-label="Suche leeren" hidden>×</button>
         </div>
+        <button class="btn fbtn" id="fToggle" type="button" aria-expanded="false" aria-controls="fpanel">Filter <span class="fbadge" id="fBadge" hidden></span></button>
+      </div>
+      <div class="active" id="active" hidden></div>
+      <div class="tabs" role="tablist" aria-label="Ansicht">
+        <button type="button" role="tab" data-tab="toc" aria-selected="true">Kapitel<span class="tn" id="tabTocN"></span></button>
+        <button type="button" role="tab" data-tab="all" aria-selected="false">Alle Stellen<span class="tn" id="tabAllN"></span></button>
+        <button type="button" role="tab" data-tab="near" aria-selected="false" id="tabNear" hidden>In der Nähe</button>
+      </div>
+    </div>
+    <div class="panel-scroll" id="scroller">
+      <section class="fpanel pad" id="fpanel" hidden aria-label="Filter">
         <div>
           <span class="lbl" title="Ein Klick zeigt nur diese Art, weitere Klicks nehmen Arten hinzu oder heraus.">Art · Klick filtert</span>
           <div class="chips" id="chips"></div>
@@ -460,19 +639,26 @@ dl.kv dd .sq{vertical-align:0}
         <div class="toggles">
           <label><input type="checkbox" id="fView"> Liste auf Kartenausschnitt begrenzen</label>
         </div>
+        <div class="fpfoot"><button class="btn" id="reset" type="button">Alles zurücksetzen</button><button class="btn primary" id="fDone" type="button">Fertig</button></div>
       </section>
-      <div class="resbar pad">
-        <span class="count" id="count"></span>
-        <button class="btn" id="reset" type="button">Filter zurücksetzen</button>
-      </div>
       <div class="locmsg pad" id="locmsg" role="status" hidden></div>
-      <ol class="list" id="list"></ol>
+      <div id="view"></div>
+      <div class="sb-legacy-box" aria-hidden="true"><div class="resbar">
+        <span class="count" id="count"></span>
+        
+      </div><ol class="list" id="list"></ol></div>
     </div>
     <section class="detail" id="detail" hidden aria-live="polite">
       <div class="dtop pad">
-        <button class="btn" id="back" type="button">← Zur Liste</button>
-        <button class="btn" id="zoomto" type="button">Auf Karte zeigen</button>
+        <button class="btn" id="back" type="button">← Liste</button>
+        <div class="stepper">
+          <button class="btn stepbtn" id="prev" type="button" aria-label="Vorige Stelle">‹</button>
+          <span class="count" id="stepTxt"></span>
+          <button class="btn stepbtn" id="next" type="button" aria-label="Nächste Stelle">›</button>
+          <button class="btn stepbtn" id="zoomto" type="button" title="Auf Karte zeigen" aria-label="Auf Karte zeigen">⌖</button>
+        </div>
       </div>
+      <button class="crumb pad" id="crumb" type="button"></button>
       <div class="dbody pad" id="dbody"></div>
     </section>
   </aside>
@@ -1278,6 +1464,417 @@ map.on('moveend',()=>{ if(state.view) update(); });
 // Theme-Wechsel: Canvas-Farben neu aus den Tokens lesen
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>setTimeout(restyle,30));
 new MutationObserver(()=>setTimeout(restyle,30)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+// Hilfsfunktion: im ganzen Führer bei der ersten Textstelle einer Gruppe aufschlagen
+function sbReadAt(groupsOf, k){
+  if(typeof openGuide!=='function') return null;
+  return ()=>{ const q=D.filter(o=>groupsOf(o).map(String).includes(String(k))).flatMap(o=>o.q||[]); openGuide(q.length?Math.min(...q):null); };
+}
+const SBA = {
+  many:'Kapitel', hint:'Einen Exkursionstag oder ein Kapitel anklicken, um seine Stellen zu sehen.', hash:'n',
+  sections: [{name:'Exkursion TU Berlin 2013', short:'Exkursion 2013', ks:KORDER.filter(k=>KAP[k].q==='E')},{name:'Rath 2003 · Erforschungsgeschichte', short:'Rath 2003', ks:KORDER.filter(k=>KAP[k].q==='R')}],
+  G: Object.fromEntries(KORDER.map(k=>[k,{nr:k.replace(/^[RE]/,''), kurz:KAP[k].kurz, titel:KAP[k].titel, cv:SRC[KAP[k].q].c, lab:KAP[k].kurz, route:KAP[k].q==='E'&&k!=='EV', read:null}])),
+  groupsOf:o=>kOf(o), seg:o=>'', id:o=>o.id, ord:(a,b)=>a.id-b.id, name:o=>o.n, ll:o=>hasLoc(o)?[o.la,o.lo]:null,
+  approx:o=>approxOf(o), cv:o=>colorVarOf(o), page:o=>'', pnum:null,
+  tag:o=>o.zg==='geschlossen'?'<span class="tag shut" title="Heute nicht frei zugänglich">ZU</span>':'',
+  snipFields:o=>[o.b,o.o,o.z,o.g], legacyHide:['#fTour','#nearRow','#fView']
+};
+// =====================================================================
+// Neue Seitenleiste (gemeinsamer Baustein aller Führer)
+// Kopf mit Titel, Suche, Filter-Knopf und Reitern; darunter je nach Reiter
+//   – das Inhaltsverzeichnis (Exkursionen, Wanderungen, Kapitel …),
+//   – eine geöffnete Gruppe als nummerierte Route,
+//   – die flache Liste aller Stellen,
+//   – „In der Nähe“, sobald der Standort eingeschaltet ist.
+// Die Anpassung an den jeweiligen Führer steht im Objekt SBA (oben im Skript).
+// Die bisherigen Funktionen update(), matches(), renderDetail() usw. des Führers bleiben erhalten;
+// ersetzt werden nur renderList(), select() und closeDetail() (die Fassungen hier unten gelten,
+// weil bei gleichnamigen Funktionen immer die letzte zählt).
+// =====================================================================
+var SB = null;
+function renderList(){ if(SB) SB.refresh(); }
+function select(id,opt){ if(SB) SB.select(id,opt||{}); }
+function closeDetail(){ if(SB) SB.close(); }
+SB = (function(){
+  const A = SBA;
+  const $q = s => document.querySelector(s);
+  const P = { tab:'toc', open:null, view:true, shown:300, hover:null, ctx:null };   // Zustand der Seitenleiste
+  const isMobile = () => matchMedia('(max-width:760px)').matches;
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmtN = n => Number(n).toLocaleString('de-DE');
+  const km = d => (typeof fmtKm==='function') ? fmtKm(d) : (d<1? Math.round(d*1000)+' m' : d.toFixed(1).replace('.',',')+' km');
+
+  // ---------- Gruppen und Nummern ----------
+  // MEM: Gruppe → Stellen in der Reihenfolge des Führers; NUM: Gruppe → (id → laufende Nummer)
+  const MEM = new Map(), NUM = new Map();
+  let KEYS = A.sections.flatMap(s=>s.ks).map(String);
+  for(const k of KEYS){ MEM.set(k,[]); }
+  for(const o of D.slice().sort(A.ord)){
+    for(const k of A.groupsOf(o)){ const kk=String(k); if(MEM.has(kk)) MEM.get(kk).push(o); }
+  }
+  for(const [k,arr] of MEM){ const m=new Map(); arr.forEach((o,i)=>m.set(A.id(o),i+1)); NUM.set(k,m); }
+  // Gruppen ohne Stellen auslassen
+  for(const s of A.sections) s.ks=s.ks.map(String).filter(k=>MEM.get(k).length);
+  A.sections=A.sections.filter(s=>s.ks.length);
+  KEYS=A.sections.flatMap(s=>s.ks);
+  const G = k => A.G[String(k)] || {nr:String(k), kurz:String(k), titel:String(k), cv:'--accent', lab:String(k)};
+  const shownKeys = () => A.showGroup ? KEYS.filter(k=>A.showGroup(k)) : KEYS;
+  const totalN = () => A.total ? A.total() : D.length;
+  const pagesOf = k => {
+    if(!A.pnum) return '';
+    const p=MEM.get(k).map(A.pnum).filter(x=>x!=null&&!isNaN(x)); if(!p.length) return '';
+    const a=Math.min(...p), b=Math.max(...p); return a===b ? 'S. '+a : 'S. '+a+'–'+b;
+  };
+  const primary = o => String(A.groupsOf(o)[0]);
+  const ctxOf = o => { const gs=A.groupsOf(o).map(String); return (P.open && gs.includes(P.open)) ? P.open : (P.ctx && gs.includes(P.ctx) ? P.ctx : gs[0]); };
+
+  // ---------- Treffer der Suche und Filter ----------
+  // Der Umkreis um den eigenen Standort gilt nur im Reiter „In der Nähe“.
+  let vis = new Set();
+  function computeVisible(){
+    const hasRad = 'rad' in state, r = state.rad;
+    if(hasRad && P.tab!=='near') state.rad = 0;
+    try{ vis = new Set(D.filter(o=>matches(o)).map(A.id)); } finally { if(hasRad) state.rad = r; }
+  }
+  const chipBtns = () => [...document.querySelectorAll('#chips .chip')];
+  const typesFiltered = () => chipBtns().some(b=>!state.types.has(b.dataset.k));
+  // aktive Filter aus den sichtbaren Auswahllisten und Häkchen im Filterbereich
+  function activeFilters(){
+    const out=[];
+    if(typesFiltered()) out.push({kind:'types', label:'Art: '+chipBtns().filter(b=>state.types.has(b.dataset.k)).map(b=>b.textContent.replace(/\s*\d+\s*$/,'').split(' / ')[0].trim()).join(', ')});
+    for(const el of document.querySelectorAll('#fpanel select')){
+      if(el.closest('.sb-legacy')) continue;
+      if(el.value!=='' && el.value!=='0' && el.selectedIndex>0){
+        const lab=(document.querySelector(`label[for="${el.id}"]`)||{}).textContent||'';
+        out.push({kind:'sel', el, label:(lab?lab.trim()+': ':'')+el.options[el.selectedIndex].text.replace(/\s*\(\d+\)\s*$/,'')});
+      }
+    }
+    for(const el of document.querySelectorAll('#fpanel input[type=checkbox]')){
+      if(el.closest('.sb-legacy') || !el.checked || (A.notFilter||[]).some(s=>el.matches(s))) continue;
+      out.push({kind:'chk', el, label:(el.closest('label')||{}).textContent.replace(/\(\d+\)/,'').trim()});
+    }
+    return out;
+  }
+  const filtersOn = () => !!state.q || activeFilters().length>0;
+
+  // ---------- Karte: Punkte, hervorgehobene Gruppe, Route ----------
+  const numLayer = L.layerGroup().addTo(map), numM = new Map();
+  let lines = [];
+  const focusK = () => P.hover || (P.tab==='toc' ? P.open : null);
+  function styled(o){
+    const s=styleOf(o), fk=focusK();
+    if(fk && !A.groupsOf(o).map(String).includes(fk)) return {...s, fillOpacity:(s.fillOpacity||0.9)*0.25, opacity:0.3};
+    return s;
+  }
+  function drawPoints(){
+    pointLayer.clearLayers(); numLayer.clearLayers(); numM.clear();
+    for(const l of lines) map.removeLayer(l); lines=[];
+    const k = P.tab==='toc' ? P.open : null;
+    const inK = k ? new Set(MEM.get(k).map(A.id)) : null;
+    for(const id of vis){
+      if(inK && inK.has(id)) continue;
+      const m=markers.get(id); if(m){ m.setStyle(styled(byId.get(id))); pointLayer.addLayer(m); }
+    }
+    if(!k) return;
+    const stops=MEM.get(k).filter(o=>A.ll(o));
+    // Route: gestrichelte Linie in der Reihenfolge des Führers (bei 'seg' je Wegabschnitt eine eigene Linie)
+    const route=G(k).route;
+    if(route){
+      const parts=[]; let last=null;
+      for(const o of stops){ const sg=route==='seg'?A.seg(o):''; if(!parts.length||sg!==last){ parts.push([]); last=sg; } parts[parts.length-1].push(A.ll(o)); }
+      for(const p of parts) if(p.length>1) lines.push(L.polyline(p,{renderer,color:css('--fg'),weight:2,opacity:.55,dashArray:'5 6',interactive:false}).addTo(map));
+    }
+    const nm=NUM.get(k);
+    for(const o of stops){
+      const id=A.id(o), n=nm.get(id);
+      const cls=[A.approx(o)?'approx':'', vis.has(id)?'':'off', state.sel===id?'sel':''].join(' ').trim();
+      const mk=L.marker(A.ll(o),{keyboard:false, zIndexOffset: state.sel===id?1000:n,
+        icon:L.divIcon({className:'numicon',html:`<span class="${cls}" style="--c:var(${A.cv(o)})">${n}</span>`,iconSize:[22,22],iconAnchor:[11,11]})});
+      mk.bindTooltip(`${esc(A.name(o))}<small>${esc(G(k).lab)}, Stelle ${n}${A.page(o)?' · '+esc(A.page(o)):''}</small>`,{direction:'top',offset:[0,-12]});
+      mk.on('click',()=>select(id,{fly:false}));
+      numLayer.addLayer(mk); numM.set(id,mk);
+    }
+  }
+  function refocus(){ for(const id of vis){ const m=markers.get(id); if(m && pointLayer.hasLayer(m)) m.setStyle(styled(byId.get(id))); } }
+  function fitOpts(maxZoom){ return {paddingTopLeft:[40, isMobile()?80:40], paddingBottomRight:[40, isMobile()? sheetH+24 : 40], maxZoom:maxZoom||13, duration:reduce()?0:0.7}; }
+  function fitArr(arr, maxZoom){ const pts=arr.map(A.ll).filter(Boolean); if(pts.length) map.flyToBounds(L.latLngBounds(pts), fitOpts(maxZoom)); }
+  function flyTo(o, zmin){
+    const ll0=A.ll(o); if(!ll0) return;
+    const z=Math.max(map.getZoom(), zmin||13); let ll=L.latLng(ll0);
+    if(isMobile()){ const p=map.project(ll,z).add([0, sheetH/2]); ll=map.unproject(p,z); }
+    map.flyTo(ll, z, {duration:reduce()?0:0.8});
+  }
+
+  // ---------- Kopf: aktive Filter, Zähler an den Reitern, Reiter „In der Nähe“ ----------
+  function renderHead(){
+    const af=activeFilters(), a=$q('#active');
+    a.hidden=!af.length;
+    a.innerHTML=af.map((f,i)=>`<button class="achip" type="button" data-i="${i}" title="Diesen Filter entfernen"><span>${esc(f.label)}</span><b aria-hidden="true">×</b></button>`).join('');
+    a._af=af;
+    $q('#fBadge').hidden=!af.length; $q('#fBadge').textContent=af.length;
+    const on=filtersOn();
+    $q('#tabAllN').textContent = on ? vis.size : totalN();
+    const ks=new Set(); for(const id of vis) for(const k of A.groupsOf(byId.get(id))) ks.add(String(k));
+    $q('#tabTocN').textContent = on ? shownKeys().filter(k=>ks.has(String(k))).length : shownKeys().length;
+    const tn=$q('#tabNear');
+    if(state.near && tn.hidden){ tn.hidden=false; P.tab='near'; computeVisible(); }
+    if(!state.near && !tn.hidden){ tn.hidden=true; if(P.tab==='near') P.tab='all'; computeVisible(); }
+    for(const b of document.querySelectorAll('.tabs [data-tab]')) b.setAttribute('aria-selected', b.dataset.tab===P.tab);
+  }
+
+  // ---------- Ansichten ----------
+  function barHtml(arr){
+    const c=new Map(); for(const o of arr){ const v=A.cv(o); c.set(v,(c.get(v)||0)+1); }
+    return `<span class="bar" aria-hidden="true">${[...c].sort((a,b)=>b[1]-a[1]).map(([cv,n])=>`<i style="--c:var(${cv});flex:${n}"></i>`).join('')}</span>`;
+  }
+  const tagOf = o => A.tag ? A.tag(o) : '';
+  function tocView(){
+    const on=filtersOn();
+    const n=k=>MEM.get(String(k)).filter(o=>vis.has(A.id(o))).length;
+    const SK=shownKeys(), hitN=SK.filter(k=>n(k)).length;
+    let h=`<p class="vhead pad">${on
+      ? `<b>${vis.size}</b> passende Stellen in <b>${hitN}</b> von ${SK.length} ${esc(A.many)}`
+      : `<b>${SK.length}</b> ${esc(A.many)} mit <b>${totalN()}</b> Stellen. ${esc(A.hint)}`}</p>`;
+    for(const s of A.sections){
+      if(!s.ks.some(k=>SK.includes(k))) continue;
+      if(s.name) h+=`<h3 class="gh pad">${esc(s.name)}</h3>`;
+      h+=`<ul class="exl${s.name?'':' nogh'}">`;
+      for(const k0 of s.ks){
+        if(!SK.includes(String(k0))) continue;
+        const k=String(k0), g=G(k), all=MEM.get(k), hit=all.filter(o=>vis.has(A.id(o))), pg=pagesOf(k);
+        const m = on ? `<b>${hit.length}</b> von ${all.length} Stellen` : `${all.length} ${all.length===1?'Stelle':'Stellen'}`;
+        h+=`<li><button class="exc${on&&!hit.length?' dim':''}" type="button" data-k="${esc(k)}" style="--c:var(${g.cv})">
+          <span class="exn${g.nr.length>2?' long':''}">${esc(g.nr)}</span>
+          <span><span class="ext">${esc(g.kurz)}</span><span class="exm">${m}${pg?' · '+pg:''}</span>${barHtml(on?hit:all)}</span>
+          <span class="chev" aria-hidden="true">›</span></button></li>`;
+      }
+      h+='</ul>';
+    }
+    return h+'<div style="height:24px"></div>';
+  }
+  function groupView(k){
+    const g=G(k), all=MEM.get(k), pg=pagesOf(k), on=filtersOn(), nm=NUM.get(k);
+    const nHit=all.filter(o=>vis.has(A.id(o))).length;
+    const SK=shownKeys(), i=SK.indexOf(k), pk=i>0?SK[i-1]:null, nk=i>-1&&i<SK.length-1?SK[i+1]:null;
+    const sec=A.sections.find(s=>s.ks.map(String).includes(k));
+    let h=`<div class="exhead pad" style="--c:var(${g.cv})">
+      <button class="linkbtn" type="button" data-act="toc">← Alle ${esc(A.many)}</button>
+      <div class="exhrow"><span class="exn${g.nr.length>2?' long':''}">${esc(g.nr)}</span><div><h2${g.kurz.length>34?' class="long"':''}>${esc(g.kurz)}</h2>${g.titel&&g.titel!==g.kurz?`<p class="ttl2">${esc(g.titel)}</p>`:''}</div></div>
+      <p class="exmeta">${all.length} ${all.length===1?'Stelle':'Stellen'}${on?` · ${nHit} passen zu Suche/Filter`:''}${pg?' · '+pg:''}${sec&&sec.name?' · '+esc(sec.short||sec.name):''}</p>
+      <div class="btnrow">${g.read?`<button class="btn" type="button" data-act="read">${esc(A.readLabel||'Im Führer lesen')}</button>`:''}<button class="btn" type="button" data-act="fit">${g.route?'Ganze Route zeigen':'Alle Stellen zeigen'}</button></div>
+    </div><ol class="route${g.route?'':' noline'}" style="--rc:var(${g.cv})">`;
+    let last=null;
+    for(const o of all){
+      const sg=A.seg?A.seg(o):'';
+      if(sg && sg!==last){ last=sg; h+=`<li class="rseg">${esc(sg)}</li>`; }
+      const id=A.id(o), off=!vis.has(id);
+      h+=`<li class="stop${off?' off':''}" tabindex="0" data-id="${id}" ${id===state.sel?'aria-current="true"':''} style="--c:var(${A.cv(o)})">
+        <span class="num${A.approx(o)?' approx':''}">${nm.get(id)}</span>
+        <div><div class="t">${esc(A.name(o))}${tagOf(o)}</div>${state.q&&!off?snip(o):''}</div>
+        <span class="nr">${esc(A.page(o)||'')}</span></li>`;
+    }
+    h+=`</ol><div class="exnav">${pk?`<button class="btn" type="button" data-act="grp" data-k="${esc(pk)}">‹ ${esc(G(pk).kurz)}</button>`:'<span></span>'}${nk?`<button class="btn" type="button" data-act="grp" data-k="${esc(nk)}">${esc(G(nk).kurz)} ›</button>`:''}</div>`;
+    return h;
+  }
+  function listView(){
+    const near=P.tab==='near';
+    let arr=[...vis].map(id=>byId.get(id));
+    if(!near && P.view){ const bb=map.getBounds(); arr=arr.filter(o=>A.ll(o)&&bb.contains(A.ll(o))); }
+    arr.sort(near?(a,b)=>a._d-b._d:A.ord);
+    let h='';
+    if(near) h+=`<div class="nearrow pad"><label for="sbRad">Umkreis um dich</label><select id="sbRad">${[0,2,5,10,25,50].map(r=>`<option value="${r}" ${state.rad===r?'selected':''}>${r?r+' km':'ohne Begrenzung'}</option>`).join('')}</select></div>`;
+    h+=`<div class="resbar pad"><span class="count">${near?`<b>${fmtN(arr.length)}</b> nach Entfernung`:P.view?`<b>${fmtN(arr.length)}</b> von ${fmtN(vis.size)} im Kartenausschnitt`:`<b>${fmtN(arr.length)}</b> von ${fmtN(totalN())} Stellen`}</span>${near?'':`<label class="swl"><input type="checkbox" id="sbView" ${P.view?'checked':''}> nur Kartenausschnitt</label>`}</div>`;
+    if(!arr.length) return h+`<p class="empty">${!near&&P.view&&vis.size?'Im Kartenausschnitt liegt keine passende Stelle.<br>Zoome heraus oder schalte „nur Kartenausschnitt“ ab.':'Keine Stelle passt.<br>Lockere die Suche oder setze die Filter zurück.'}</p>`;
+    h+='<ol class="list sblist">';
+    let lastK=null;
+    for(const o of arr.slice(0,P.shown)){
+      const k=primary(o), g=G(k);
+      if(!near && k!==lastK){ lastK=k; h+=`<li class="tourhd" data-k="${esc(k)}" style="--c:var(${g.cv})" title="${esc(g.lab)} öffnen"><span class="rn">${esc(g.nr)}</span><span class="tl">${esc(g.kurz)}</span><span class="go">${g.route?'Route':'Öffnen'} ›</span></li>`; }
+      const right = near&&isFinite(o._d) ? `<span class="dist">${km(o._d)}</span>` : `<span class="nr">${esc(A.page(o)||'')}</span>`;
+      const sub = near ? `<div class="s">${esc(g.lab)} · ${esc(g.kurz)}</div>` : '';
+      const id=A.id(o);
+      h+=`<li class="item" tabindex="0" data-id="${id}" ${id===state.sel?'aria-current="true"':''} style="--c:var(${A.cv(o)})"><span class="dot${A.approx(o)?' approx':''}"></span><div><div class="t">${esc(A.name(o))}${tagOf(o)}</div>${sub}${state.q?snip(o):''}</div>${right}</li>`;
+    }
+    if(arr.length>P.shown) h+=`<li><button class="btn more" type="button" data-act="more">Weitere ${fmtN(arr.length-P.shown)} anzeigen</button></li>`;
+    return h+'</ol>';
+  }
+  function renderView(){
+    $q('#view').innerHTML = P.tab==='toc' ? (P.open ? groupView(P.open) : tocView()) : listView();
+  }
+
+  // Fundstelle der Suche als kurzer Ausschnitt mit markiertem Suchwort
+  function findIn(field, w){
+    let s='', idx=[];
+    for(let i=0;i<field.length;i++){ for(const ch of norm(field[i])){ s+=ch; idx.push(i); } }
+    const p=s.indexOf(w); if(p<0) return null;
+    return [idx[p], idx[p+w.length-1]+1];
+  }
+  function snip(o){
+    const words=String(state.q).split(/\s+/).filter(Boolean);
+    const nm=A.name(o);
+    for(const w of words) if(findIn(nm,w)) return '';
+    for(const field of A.snipFields(o)){
+      if(!field) continue;
+      for(const w of words){
+        const r=findIn(field,w); if(!r) continue;
+        let a=Math.max(0,r[0]-55), b=Math.min(field.length,r[1]+75);
+        if(a>0){ const sp=field.indexOf(' ',a); if(sp>-1&&sp<r[0]) a=sp+1; }
+        if(b<field.length){ const sp=field.lastIndexOf(' ',b); if(sp>r[1]) b=sp; }
+        return `<div class="s snip">${a>0?'… ':''}${esc(field.slice(a,r[0]))}<mark>${esc(field.slice(r[0],r[1]))}</mark>${esc(field.slice(r[1],b))}${b<field.length?' …':''}</div>`;
+      }
+    }
+    return `<div class="s snip">Treffer im Originaltext</div>`;
+  }
+
+  // ---------- Aufbau nach jeder Änderung (wird von update() des Führers aufgerufen) ----------
+  function refresh(){
+    computeVisible(); renderHead(); drawPoints(); renderView();
+  }
+
+  // ---------- Wechsel zwischen den Ansichten ----------
+  function setTab(t){ P.tab=t; P.shown=300; P.hover=null; update(); $q('#scroller').scrollTop=0;
+    if(t==='toc' && P.open) fitArr(MEM.get(P.open));
+    if(t==='near' && typeof fitNear==='function') fitNear(); }
+  function openGroup(k){ P.tab='toc'; P.open=String(k); P.ctx=P.open; P.hover=null; update(); $q('#scroller').scrollTop=0; fitArr(MEM.get(P.open)); if(isMobile() && sheet==='peek') setSheet('half'); }
+  function openToc(){
+    const k=P.open; P.open=null; P.hover=null; update();
+    const pts=[...vis].map(id=>A.ll(byId.get(id))).filter(Boolean); if(pts.length) map.flyToBounds(L.latLngBounds(pts),fitOpts(14));
+    const b=k && $q(`#view .exc[data-k="${CSS.escape(k)}"]`);
+    if(b){ b.scrollIntoView({block:'center'}); b.focus({preventScroll:true}); } else $q('#scroller').scrollTop=0;
+  }
+
+  // ---------- Steckbrief ----------
+  function selectIt(id,{fly}){
+    const o=byId.get(id); if(!o) return;
+    state.sel=id;
+    if(P.tab==='toc'){ const gs=A.groupsOf(o).map(String); if(!P.open || !gs.includes(P.open)){ P.open=gs[0]; P.hover=null; renderView(); } }
+    P.ctx=ctxOf(o);
+    drawPoints();
+    renderDetail(o); renderNav(o); $q('#detail').hidden=false; if(typeof drawSel==='function') drawSel();
+    for(const li of document.querySelectorAll('#view .item,#view .stop')) li.toggleAttribute('aria-current', +li.dataset.id===id);
+    if(fly) flyTo(o);
+    if(isMobile() && sheet==='peek') setSheet('half');
+    try{ history.replaceState(null,'','#'+A.hash+id); }catch(e){}
+  }
+  function renderNav(o){
+    const k=P.ctx, arr=MEM.get(k), n=NUM.get(k).get(A.id(o)), g=G(k);
+    $q('#prev').disabled=n<=1; $q('#next').disabled=n>=arr.length;
+    $q('#stepTxt').textContent=`${n} von ${arr.length}`;
+    const c=$q('#crumb'); c.style.setProperty('--c',`var(${g.cv})`);
+    const sg=A.seg?A.seg(o):'';
+    c.innerHTML=`<span class="cn${g.nr.length>2?' long':''}">${esc(g.nr)}</span>${esc(g.kurz)}${sg?` <small>· ${esc(sg)}</small>`:''}`;
+    c.title=`${g.lab} ganz zeigen`;
+    $q('#back').textContent = P.tab==='toc' ? `← ${g.lab}` : '← Liste';
+  }
+  function closeIt(){
+    const id=state.sel;
+    $q('#detail').hidden=true; state.sel=null; if(typeof drawSel==='function') drawSel(); drawPoints();
+    try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+    for(const li of document.querySelectorAll('#view [aria-current]')) li.removeAttribute('aria-current');
+    const li=id!=null && $q(`#view [data-id="${id}"]`);
+    if(li){ li.scrollIntoView({block:'nearest'}); li.focus({preventScroll:true}); }
+  }
+  function step(d){ const o=byId.get(state.sel); if(!o) return; const arr=MEM.get(P.ctx), n=NUM.get(P.ctx).get(A.id(o)); const t=arr[n-1+d]; if(t) selectIt(A.id(t),{fly:true}); }
+
+  // ---------- Ereignisse ----------
+  // alte Knöpfe ohne ihre bisherigen Klick-Funktionen neu einsetzen
+  for(const s of ['#zoomto','#back']){ const el=$q(s); if(el) el.replaceWith(el.cloneNode(true)); }
+  $q('#back').addEventListener('click',()=>closeDetail());
+  $q('#zoomto').addEventListener('click',()=>{ const o=byId.get(state.sel); if(o) flyTo(o,15); });
+  $q('#prev').addEventListener('click',()=>step(-1));
+  $q('#next').addEventListener('click',()=>step(1));
+  $q('#crumb').addEventListener('click',()=>{ const k=P.ctx; closeDetail(); openGroup(k); });
+  document.addEventListener('keydown',e=>{
+    if($q('#detail').hidden || e.defaultPrevented) return;
+    if(document.querySelector('.pop:not([hidden]),.lb:not([hidden]),dialog[open]')) return;
+    if(/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')) return;
+    if(e.key==='ArrowLeft') step(-1);
+    if(e.key==='ArrowRight') step(1);
+  });
+  const view=$q('#view');
+  view.addEventListener('click',e=>{
+    const a=e.target.closest('[data-act]');
+    if(a){
+      const act=a.dataset.act;
+      if(act==='toc') openToc();
+      else if(act==='read'){ const g=G(P.open); if(g.read) g.read(); }
+      else if(act==='fit') fitArr(MEM.get(P.open));
+      else if(act==='grp') openGroup(a.dataset.k);
+      else if(act==='more'){ P.shown+=300; renderView(); }
+      return;
+    }
+    const ex=e.target.closest('.exc'); if(ex){ openGroup(ex.dataset.k); return; }
+    const th=e.target.closest('.tourhd'); if(th){ openGroup(th.dataset.k); return; }
+    const li=e.target.closest('.item,.stop'); if(li) select(+li.dataset.id,{fly:true});
+  });
+  view.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const li=e.target.closest('.item,.stop'); if(li) select(+li.dataset.id,{fly:true}); }});
+  view.addEventListener('change',e=>{
+    if(e.target.id==='sbView'){ P.view=e.target.checked; renderView(); }
+    if(e.target.id==='sbRad'){ state.rad=+e.target.value; update(); if(typeof fitNear==='function') fitNear(); }
+  });
+  view.addEventListener('mouseover',e=>{
+    if(P.tab==='toc' && !P.open){ const ex=e.target.closest('.exc'); const k=ex?ex.dataset.k:null; if(k!==P.hover){ P.hover=k; refocus(); } }
+    const li=e.target.closest('.item,.stop'); if(!li) return;
+    const id=+li.dataset.id, m=numM.get(id)||markers.get(id);
+    if(m && (numLayer.hasLayer(m)||pointLayer.hasLayer(m))) m.openTooltip();
+  });
+  view.addEventListener('mouseout',e=>{ const li=e.target.closest('.item,.stop'); if(li){ const id=+li.dataset.id, m=numM.get(id)||markers.get(id); if(m) m.closeTooltip(); }});
+  view.addEventListener('mouseleave',()=>{ if(P.hover!==null){ P.hover=null; refocus(); } });
+  map.on('moveend',()=>{ if(P.tab==='all' && P.view && $q('#detail').hidden) renderView(); });
+  $q('.tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); if(b && b.dataset.tab!==P.tab) setTab(b.dataset.tab); });
+  $q('#infoToggle').addEventListener('click',e=>{ const open=$q('#infoBox').hidden; $q('#infoBox').hidden=!open; e.currentTarget.setAttribute('aria-expanded',open); if(isMobile()) setSheet(sheet); });
+  function toggleFilters(open){ $q('#fpanel').hidden=!open; $q('#fToggle').setAttribute('aria-expanded',open); if(open){ $q('#scroller').scrollTop=0; if(isMobile() && sheet==='peek') setSheet('half'); } }
+  $q('#fToggle').addEventListener('click',()=>toggleFilters($q('#fpanel').hidden));
+  $q('#fDone').addEventListener('click',()=>toggleFilters(false));
+  $q('#active').addEventListener('click',e=>{
+    const b=e.target.closest('[data-i]'); if(!b) return;
+    const f=$q('#active')._af[+b.dataset.i]; if(!f) return;
+    if(f.kind==='types'){ state.types=new Set([...state.types, ...chipBtns().map(c=>c.dataset.k)]); update(); }
+    else if(f.kind==='sel'){ f.el.selectedIndex=0; f.el.dispatchEvent(new Event('change',{bubbles:true})); }
+    else if(f.kind==='chk'){ f.el.checked=false; f.el.dispatchEvent(new Event('change',{bubbles:true})); }
+  });
+  // Liste aktualisieren, sobald ein Filter im Filterbereich geändert wird (die Zähler im Kopf)
+  $q('#fpanel').addEventListener('change',()=>setTimeout(renderHead,0));
+
+  // ---------- Handy: Blatt mit drei Höhen (eingeklappt, halb, fast ganz) ----------
+  const panel=$q('#panel');
+  let sheet='half', sheetH=0;
+  function peekPx(){ return Math.round($q('#grab').offsetHeight + panel.querySelector('.ptop').offsetHeight); }
+  function setSheet(s){
+    if(!isMobile()){ panel.style.removeProperty('--sh'); sheetH=0; return; }
+    sheet=s;
+    const vh=window.innerHeight, pk=peekPx();
+    sheetH = s==='peek' ? pk : s==='full' ? Math.round(vh*0.9) : Math.max(pk, Math.round(vh*0.5));
+    panel.style.setProperty('--sh', sheetH+'px');
+    document.documentElement.style.setProperty('--peek', pk+'px');
+  }
+  (function(){
+    const g=$q('#grab'); let y0=0, h0=0, moved=false, dragging=false;
+    const cycle=()=>setSheet(sheet==='peek'?'half':sheet==='half'?'full':'peek');
+    g.addEventListener('pointerdown',e=>{ if(!isMobile()) return; dragging=true; moved=false; y0=e.clientY; h0=panel.getBoundingClientRect().height; g.setPointerCapture(e.pointerId); panel.classList.add('dragging'); });
+    g.addEventListener('pointermove',e=>{
+      if(!dragging) return;
+      const dy=y0-e.clientY; if(Math.abs(dy)>4) moved=true;
+      panel.style.setProperty('--sh', Math.min(window.innerHeight*0.94, Math.max(peekPx(), h0+dy))+'px');
+    });
+    const end=()=>{
+      if(!dragging) return; dragging=false; panel.classList.remove('dragging');
+      if(!moved){ cycle(); return; }
+      const h=panel.getBoundingClientRect().height, vh=window.innerHeight;
+      const opts=[['peek',peekPx()],['half',vh*0.5],['full',vh*0.9]].sort((a,b)=>Math.abs(a[1]-h)-Math.abs(b[1]-h));
+      setSheet(opts[0][0]);
+    };
+    g.addEventListener('pointerup',end); g.addEventListener('pointercancel',end);
+    g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); cycle(); }});
+    window.addEventListener('resize',()=>setSheet(sheet));
+  })();
+  // Reste der alten Seitenleiste, die der Führer intern noch beschreibt, ausblenden
+  for(const s of A.legacyHide||[]){ for(const el of document.querySelectorAll(s)){ (el.closest('label')||el.closest('.selrow > div')||el).classList.add('sb-legacy'); } }
+  setSheet('half');
+  // Auf dem Handy liegt das Blatt über der Karte: Startausschnitt so wählen, dass alle Punkte darüber sichtbar sind
+  if(isMobile() && !/^#[a-z]\d+$/.test(location.hash||'')) setTimeout(()=>{ const pts=D.map(A.ll).filter(Boolean); if(pts.length) map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[24,70],paddingBottomRight:[24,sheetH+12]}); },0);
+  return { refresh, select:selectIt, close:closeIt };
+})();
 
 // ---------- Start ----------
 map.fitBounds(L.latLngBounds(D.filter(hasLoc).map(o=>[o.la,o.lo])),{padding:[16,16]});
