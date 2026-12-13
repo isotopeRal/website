@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Geotope Sachsen</title>
+<meta name="claude:search" content="Geotope in Sachsen: interaktive Karte der Geotope des LfULG-Katasters mit Steckbriefen, dazu Becks geologischer Wegweiser 1897 und Begers Lausitz-Führer 1914 als Routen. Links ein Inhaltsverzeichnis nach geologischer Region und nach den historischen Touren, eine Liste aller Geotope mit Suche und Filtern.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -285,25 +286,209 @@ dialog.bdlg::backdrop{background:rgba(12,18,16,.55)}
 
 .uplink{display:inline-block;margin-bottom:8px;text-decoration:none}
 .uplink:hover{color:var(--accent)}
+/* =====================================================================
+   Neue linke Seite (gemeinsamer Baustein aller Führer)
+   Statt eines langen Filterblocks mit 225 Zeilen darunter:
+   kurzer Kopf (Titel, Suche, Filter-Knopf, Reiter) und darunter je nach Reiter
+   das Inhaltsverzeichnis der Exkursionen, eine geöffnete Exkursion als Route,
+   die flache Liste aller Stellen oder die Stellen in der Nähe.
+   ===================================================================== */
+.panel{overflow:hidden}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.ptop{padding-block:14px 0;border-bottom:1px solid var(--line);background:var(--panel);display:grid;gap:10px;flex:none;position:relative;z-index:3}
+.titlerow{display:flex;align-items:flex-start;gap:10px}
+.titlerow .tt{flex:1;min-width:0}
+.titlerow .eyebrow{margin-bottom:6px}
+.ptop h1{font-size:24px;margin:0}
+.iconbtn{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line-strong);background:transparent;color:var(--accent);font:italic 700 16px/1 var(--f-body);cursor:pointer;margin-top:2px}
+.iconbtn:hover{background:var(--accent-soft)}
+.iconbtn[aria-expanded="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.infobox{font-size:13.5px;line-height:1.45;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.infobox p{margin:0}
+.infobox p + p{margin-top:8px}
+.infobox .testhint{color:var(--warn);font-weight:600}
+.searchrow{display:flex;gap:8px;align-items:stretch}
+.searchrow .search{flex:1;min-width:0}
+.fbtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:14px}
+.fbtn[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.fbadge{font:600 11px/1 var(--f-mono);background:var(--accent);color:var(--accent-fg);border-radius:999px;padding:3px 6px}
+.active{display:flex;flex-wrap:wrap;gap:6px}
+.achip{display:inline-flex;align-items:center;gap:6px;font:600 12.5px/1.2 var(--f-ui);padding:4px 7px 4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--fg);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);cursor:pointer;max-width:100%}
+.achip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.achip b{font:700 15px/1 var(--f-ui);color:var(--accent)}
+.achip:hover{border-color:var(--accent)}
+.tabs{display:flex;margin-inline:-6px}
+.tabs button{flex:1 1 auto;font:600 14.5px/1 var(--f-ui);padding:10px 6px 11px;border:0;border-bottom:2.5px solid transparent;background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.tabs button:hover{color:var(--fg)}
+.tabs .tn{font:500 11px var(--f-mono);margin-left:5px;color:var(--muted)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+/* Filter klappen erst auf Klick auf */
+.fpanel{padding-block:14px;display:grid;gap:14px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--accent) 5%,var(--panel))}
+.fpfoot{display:flex;justify-content:space-between;gap:8px}
+
+/* Reiter „Exkursionen“: Inhaltsverzeichnis */
+.vhead{padding-block:12px 0;font-size:13px;color:var(--muted);line-height:1.4}
+.vhead b{color:var(--fg);font-weight:600;font-family:var(--f-mono);font-size:12.5px}
+.gh{font:600 11px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 4px}
+.exl{list-style:none;margin:0;padding:0 8px 0 max(8px,env(safe-area-inset-left,0px))}
+.exc{width:100%;display:grid;grid-template-columns:32px 1fr auto;gap:11px;align-items:center;text-align:left;padding:7px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--fg);cursor:pointer;font:inherit}
+.exc:hover,.exc:focus-visible{background:var(--accent-soft);border-color:var(--line)}
+.exc:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+.exn{width:30px;height:30px;border-radius:7px;background:var(--c);color:var(--halo);display:grid;place-items:center;font:700 15px/1 var(--f-display);flex:none}
+.ext{display:block;font:600 15.5px/1.2 var(--f-display)}
+.exm{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.exm b{color:var(--fg);font-weight:600}
+.bar{display:flex;gap:1px;height:5px;border-radius:3px;overflow:hidden;margin-top:6px;background:var(--line)}
+.bar i{display:block;background:var(--c);min-width:2px}
+.chev{color:var(--muted);font-size:20px;line-height:1;padding-right:2px}
+.exc.dim{opacity:.38}
+.exc.dim .bar{visibility:hidden}
+
+/* Geöffnete Exkursion: Stellen als Route */
+.exhead{padding-block:12px 14px;border-bottom:1px solid var(--line);display:grid;gap:9px}
+.linkbtn{justify-self:start;border:0;background:none;color:var(--accent);font:600 14px var(--f-ui);padding:2px 0;cursor:pointer}
+.linkbtn:hover{text-decoration:underline}
+.exhrow{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start}
+.exhrow .exn{width:40px;height:40px;font-size:21px;border-radius:9px}
+.exhead h2{font:700 24px/1.08 var(--f-display);margin:0;text-wrap:balance}
+.exhead .ttl2{margin:5px 0 0;font:400 14.5px/1.4 var(--f-body);color:var(--muted)}
+.exmeta{margin:0;font:500 12.5px/1.4 var(--f-mono);color:var(--muted)}
+.route{list-style:none;margin:0;padding:0 0 8px}
+.rseg{position:sticky;top:0;z-index:2;background:var(--panel);padding:11px 16px 6px max(16px,env(safe-area-inset-left,0px));font:600 11px/1.3 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
+.stop{display:grid;grid-template-columns:26px 1fr auto;gap:11px;align-items:start;padding:7px 16px 7px max(16px,env(safe-area-inset-left,0px));cursor:pointer;position:relative}
+.stop::before{content:"";position:absolute;left:calc(max(16px,env(safe-area-inset-left,0px)) + 12px);top:0;bottom:0;width:2px;background:color-mix(in srgb,var(--rc) 30%,transparent)}
+.rseg + .stop::before{top:14px}
+.stop .num{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;background:var(--c);color:var(--halo);display:grid;place-items:center;font:700 12px/1 var(--f-mono);box-shadow:0 0 0 3px var(--panel)}
+.stop .num.approx{background:var(--panel);color:var(--c);box-shadow:inset 0 0 0 2px var(--c),0 0 0 3px var(--panel)}
+.stop .t{font:600 15px/1.25 var(--f-display);padding-top:4px;overflow-wrap:anywhere}
+.stop .nr{padding-top:6px}
+.stop:hover,.stop[aria-current="true"]{background:var(--accent-soft)}
+.stop:hover .num,.stop[aria-current="true"] .num{box-shadow:0 0 0 3px var(--accent-soft)}
+.stop:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.stop.off{opacity:.38}
+.exnav{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:12px 16px 24px max(16px,env(safe-area-inset-left,0px));border-top:1px solid var(--line)}
+.exnav .btn{max-width:49%;text-align:left;line-height:1.3}
+.exnav .btn:last-child{text-align:right}
+
+/* Reiter „Alle Stellen“ und „In der Nähe“ */
+.resbar{position:static;flex-wrap:wrap}
+.swl{display:flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer;white-space:nowrap;color:var(--fg)}
+.swl input{accent-color:var(--accent);width:15px;height:15px;margin:0}
+.nearrow{padding-block:12px 0}
+.tourhd{position:sticky;top:0;z-index:2;cursor:pointer;align-items:center}
+.tourhd .tl{flex:1;min-width:0;color:var(--fg)}
+.tourhd .go{font:600 12px var(--f-ui);color:var(--accent);white-space:nowrap}
+.tourhd:hover .go{text-decoration:underline}
+.list .item{padding-block:7px}
+.item .s.snip,.stop .s.snip{font:400 13px/1.4 var(--f-body);color:var(--muted);margin-top:3px}
+mark{background:color-mix(in srgb,var(--warn) 32%,transparent);color:inherit;border-radius:2px;padding:0 1px}
+
+/* Steckbrief: Blättern innerhalb der Exkursion */
+.dtop{gap:6px}
+.stepper{display:flex;align-items:center;gap:4px}
+.stepper .count{min-width:4.4em;text-align:center}
+.btn.stepbtn{width:34px;padding:5px 0;text-align:center;font-size:17px;line-height:1}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:disabled:hover{background:transparent}
+.crumb{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--c) 9%,var(--panel));padding-block:8px;font:600 14px/1.3 var(--f-ui);color:var(--fg);cursor:pointer;flex:none}
+.crumb:hover{background:color-mix(in srgb,var(--c) 16%,var(--panel))}
+.crumb .cn{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:5px;background:var(--c);color:var(--halo);font:700 11.5px var(--f-mono);margin-right:8px;vertical-align:-5px}
+.crumb small{color:var(--muted);font-weight:500;font-size:13px}
+
+/* Nummern der Stellen auf der Karte */
+.numicon{background:none;border:0}
+.numicon span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c);color:var(--halo);font:700 11px/1 var(--f-mono);box-shadow:0 0 0 2px var(--halo),0 1px 4px rgba(0,0,0,.35);transition:transform .12s}
+.numicon span.approx{background:var(--halo);color:var(--c);box-shadow:inset 0 0 0 2px var(--c),0 1px 4px rgba(0,0,0,.35)}
+.numicon span.off{opacity:.45}
+.numicon span.sel{transform:scale(1.3);box-shadow:0 0 0 2px var(--halo),0 0 0 4.5px var(--accent),0 1px 4px rgba(0,0,0,.35)}
+.numicon:hover span{transform:scale(1.18)}
+@media (prefers-reduced-motion:reduce){.numicon span{transition:none}}
+
+
+/* Handy: Seitenleiste wird zum hochziehbaren Blatt über der Karte */
+.grab{display:none}
+@media (max-width:760px){
+  .app{display:block;position:relative}
+  #map{position:absolute;inset:0;height:auto}
+  .panel{position:fixed;left:0;right:0;bottom:0;height:var(--sh,50dvh);z-index:1100;border-top:0;border-radius:14px 14px 0 0;box-shadow:0 -4px 22px rgba(0,0,0,.2);transition:height .22s ease}
+  .panel.dragging{transition:none}
+  .grab{display:flex;justify-content:center;align-items:center;height:22px;cursor:grab;touch-action:none;flex:none}
+  .grab span{width:42px;height:5px;border-radius:3px;background:var(--line-strong)}
+  .ptop{padding-top:0;gap:8px}
+  .ptop h1{font-size:19px}
+  .titlerow .eyebrow{display:none}
+  .detail{top:22px}
+  .leaflet-bottom{bottom:var(--peek,150px)}
+  .tabs button{font-size:14px}
+}
+@media (max-width:760px) and (prefers-reduced-motion:reduce){.panel{transition:none}}
+
+/* Ergänzungen für alle Führer */
+.sb-legacy,.sb-legacy-box{display:none!important}
+.searchrow .search .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+.searchrow .search input{padding-block:9px}
+.exc{grid-template-columns:auto minmax(0,1fr) auto}
+.exn{min-width:30px;width:auto;padding:0 5px}
+.exn.long{font-size:12px;font-family:var(--f-mono)}
+.exhrow{grid-template-columns:auto minmax(0,1fr)}
+.exhrow .exn{min-width:40px}
+.exhrow .exn.long{font-size:13px}
+.crumb .cn{width:auto;min-width:21px;padding:0 4px}
+.exl.nogh{margin-top:8px}
+.route.noline .stop::before{display:none}
+.tourhd{display:flex;gap:8px;align-items:center;padding:12px 16px 6px max(16px,env(safe-area-inset-left,0px));font:600 13px/1.3 var(--f-display);color:var(--muted);border-bottom:1px solid var(--line);background:var(--bg)}
+.tourhd .rn{font:700 13px var(--f-mono);color:var(--c);min-width:2.2em}
+.sblist{list-style:none;margin:0;padding:0}
+.nearrow{display:flex;align-items:center;gap:8px;font-size:14px}
+.nearrow select{width:auto;flex:1}
+.dist{font:500 12px var(--f-mono);color:var(--accent);padding-top:3px;white-space:nowrap}
+.infobox .eyebrow.uplink{display:inline-block;margin-bottom:8px}
+.titlerow .uplink{display:block;margin-bottom:6px;color:var(--accent);text-decoration:none}
+.exhead h2.long{font-size:20px}
+
+/* Geotopkarte: Zählkarten der Regionen und Liste ohne Nummern */
+.exc.cnt .exn{font:700 12px var(--f-mono);min-width:38px}
+.sblist .item.off{opacity:.38}
 </style>
 </head>
 <body>
 
 
 <div class="app">
-  <aside class="panel" aria-label="Filter und Ergebnisliste">
-    <div class="panel-scroll" id="scroller">
-      <header class="head pad">
-        <a class="eyebrow uplink" href="../">← Alle geologischen Führer</a>
-        <h1>Geotope in Sachsen</h1>
+  <aside class="panel" id="panel" aria-label="Geotope, Touren und Lokalitäten">
+    <div class="grab" id="grab" role="button" tabindex="0" aria-label="Liste größer oder kleiner ziehen"><span></span></div>
+    <div class="ptop pad">
+      <div class="titlerow">
+        <div class="tt">
+          <a class="eyebrow uplink" href="../">← Alle geologischen Führer</a>
+          <div class="eyebrow">Geotopkataster LfULG · mit Beck 1897 und Beger 1914</div>
+          <h1>Geotope in Sachsen</h1>
+        </div>
+        <button class="iconbtn" id="infoToggle" type="button" aria-expanded="false" aria-controls="infoBox" title="Über die Karte">i</button>
+      </div>
+      <div class="infobox" id="infoBox" hidden>
         <p id="sub">Aufschlüsse, Felsen, Findlinge, Quellen und Höhlen. Klick auf einen Punkt öffnet den Steckbrief.</p>
-      </header>
-      <section class="filters pad" aria-label="Filter">
+        <p>Becks „Geologischer Wegweiser durch das Dresdner Elbthalgebiet“ (1897) und Begers „Geologischer Führer durch die Lausitz“ (1914) stehen im Inhaltsverzeichnis als Routen; als Ebenen lassen sie sich auch unter „Karte und Ebenen“ einblenden.</p>
+      </div>
+      <div class="searchrow">
         <div class="search">
           <label class="lbl" for="q">Suche</label>
-          <input id="q" type="search" placeholder="Name, Ort, Gestein …" autocomplete="off">
+          <input aria-label="Suche in den Geotopen" id="q" type="search" placeholder="Geotop, Ort, Gestein …" autocomplete="off">
           <button class="clear" id="qclear" type="button" aria-label="Suche leeren" hidden>×</button>
         </div>
+        <button class="btn fbtn" id="fToggle" type="button" aria-expanded="false" aria-controls="fpanel">Filter <span class="fbadge" id="fBadge" hidden></span></button>
+      </div>
+      <div class="active" id="active" hidden></div>
+      <div class="tabs" role="tablist" aria-label="Ansicht">
+        <button type="button" role="tab" data-tab="toc" aria-selected="true">Übersicht<span class="tn" id="tabTocN"></span></button>
+        <button type="button" role="tab" data-tab="all" aria-selected="false">Alle Geotope<span class="tn" id="tabAllN"></span></button>
+        <button type="button" role="tab" data-tab="near" aria-selected="false" id="tabNear" hidden>In der Nähe</button>
+      </div>
+    </div>
+    <div class="panel-scroll" id="scroller">
+      <section class="fpanel pad" id="fpanel" hidden aria-label="Filter für die Geotope">
         <div>
           <span class="lbl" title="Ein Klick zeigt nur diesen Typ, weitere Klicks nehmen Typen hinzu oder heraus.">Geotoptyp · Klick filtert</span>
           <div class="chips" id="chips"></div>
@@ -331,19 +516,26 @@ dialog.bdlg::backdrop{background:rgba(12,18,16,.55)}
           <label><input type="checkbox" id="fApprox" checked> Geotope ohne Koordinaten zeigen <span class="hint">(Mitte TK25-Blatt)</span></label>
           <label><input type="checkbox" id="fDel"> Zur Löschung vorgemerkte zeigen</label>
         </div>
+        <div class="fpfoot"><button class="btn" id="reset" type="button">Alles zurücksetzen</button><button class="btn primary" id="fDone" type="button">Fertig</button></div>
       </section>
-      <div class="resbar pad">
-        <span class="count" id="count"></span>
-        <button class="btn" id="reset" type="button">Filter zurücksetzen</button>
-      </div>
       <div class="locmsg pad" id="locmsg" role="status" hidden></div>
-      <ol class="list" id="list"></ol>
+      <div id="view"></div>
+      <div class="sb-legacy-box" aria-hidden="true"><div class="resbar">
+        <span class="count" id="count"></span>
+        
+      </div><ol class="list" id="list"></ol></div>
     </div>
     <section class="detail" id="detail" hidden aria-live="polite">
       <div class="dtop pad">
-        <button class="btn" id="back" type="button">← Zur Liste</button>
-        <button class="btn" id="zoomto" type="button">Auf Karte zeigen</button>
+        <button class="btn" id="back" type="button">← Liste</button>
+        <div class="stepper">
+          <button class="btn stepbtn" id="prev" type="button" aria-label="Vorige Stelle">‹</button>
+          <span class="count" id="stepTxt"></span>
+          <button class="btn stepbtn" id="next" type="button" aria-label="Nächste Stelle">›</button>
+          <button class="btn stepbtn" id="zoomto" type="button" title="Auf Karte zeigen" aria-label="Auf Karte zeigen">⌖</button>
+        </div>
       </div>
+      <button class="crumb pad" id="crumb" type="button"></button>
       <div class="dbody pad" id="dbody"></div>
     </section>
   </aside>
@@ -1232,6 +1424,421 @@ function begerRefSection(o){
   const r=BEGER_REF[o.id]; if(!r) return '';
   return `<section class="sec"><h3>Historisch · Beger 1914</h3>${r.map(([nr,t,tour,von,bis])=>`<div class="beckref"><span>Exkursion ${GRN[tour]} · S. ${von===bis?von:von+'–'+bis}<br><i>${esc(t)}</i></span><span class="links"><button class="btn" type="button" data-gt="${nr}">Text lesen</button><button class="btn" type="button" data-gsel="${nr}">Steckbrief</button></span></div>`).join('')}</section>`;
 }
+
+const SB_TOURMETA = {"beck": {"1": {"kurz": "Plauenscher Grund", "titel": "Von Dresden-Altstadt durch den Plauenschen Grund bis Potschappel und über Coschütz und Zschertnitz zurück", "n": 26, "p": [1, 18]}, "2": {"kurz": "Poisental – Goldene Höhe", "titel": "Von Potschappel nach Niederhäßlich und durch das Poisental zur Goldenen Höhe", "n": 16, "p": [19, 28]}, "3": {"kurz": "Zschonergrund", "titel": "Von Kemnitz durch den Zschonergrund über Podemus und Prabschütz nach Cossebaude und Niederwartha", "n": 15, "p": [29, 38]}, "4": {"kurz": "Meißen – Knorre – Zehren", "titel": "Von Meißen-Cölln zum Riesenstein und über die Knorre nach Zehren, am Gegenufer zurück nach Meißen", "n": 12, "p": [40, 45]}, "5": {"kurz": "Triebischtal", "titel": "Von Meißen das Triebischtal aufwärts bis Miltitz", "n": 10, "p": [46, 51]}, "6": {"kurz": "Weinböhla", "titel": "Von Kötzschenbroda über Neucoswig zu den Plänerbrüchen von Weinböhla", "n": 11, "p": [52, 58]}, "7": {"kurz": "Dresdner Heide", "titel": "In die Dresdner Heide", "n": 10, "p": [59, 67]}, "8": {"kurz": "Kreischa – Maxen", "titel": "Von Niedersedlitz über Kreischa und Maxen nach Häselich an der Müglitztalbahn", "n": 15, "p": [70, 82]}, "9": {"kurz": "Müglitztal", "titel": "Von Häselich das Müglitztal hinab bis Mügeln", "n": 12, "p": [84, 93]}, "10": {"kurz": "Pirna – Zeichen", "titel": "Von Pirna über Dohma, Rottwerndorf, Neundorf und Krietzschwitz nach Vogelgesang und Zeichen", "n": 18, "p": [94, 104]}, "11": {"kurz": "Berggießhübel – Bahretal", "titel": "Von Pirna mit der Bahn nach Berggießhübel, über Gottleuba und Göppersdorf durch das Bahretal zurück", "n": 14, "p": [107, 122]}, "12": {"kurz": "Seidewitztal", "titel": "Von Liebstadt das Seidewitztal hinab nach Pirna", "n": 10, "p": [123, 134]}, "13": {"kurz": "Gottleuba – Tetschen", "titel": "Von Gottleuba über Tyssa (Tisá) nach Tetschen (Děčín)", "n": 14, "p": [135, 146]}, "14": {"kurz": "Tetschen – Herrnskretschen", "titel": "Von Tetschen (Děčín) am rechten Elbufer abwärts bis Herrnskretschen (Hřensko)", "n": 11, "p": [148, 155]}}, "beger": {"1": {"kurz": "Weißig – Pillnitz", "titel": "Weißig – Rossendorf – Dittersbach – Klein-Graupe – Pillnitz", "n": 16, "p": [148, 157]}, "2": {"kurz": "Pulsnitz – Schwepnitz", "titel": "Pulsnitz – Oberlichtenau – Keulenberg – Reichenau – Königsbrück – Schwepnitz", "n": 15, "p": [158, 174]}, "3": {"kurz": "Schwepnitz – Kamenz", "titel": "Schwepnitz – Gottschdorf – Schönbach – Cunnersdorf – Butterberg – Kamenz", "n": 12, "p": [174, 188]}, "4": {"kurz": "Kamenz – Elstra", "titel": "Kamenz – Deutschbaselitzer Teich – Jesauer Steinbrüche – Wiesa – Thonberg – Prietitz – Elstra", "n": 17, "p": [188, 202]}, "5": {"kurz": "um Elstra", "titel": "Elstra – Möhrsdorf – Hubenberg – Schwedenstein – Hirschberg – Hochstein – Steinberg – Elstra", "n": 15, "p": [202, 215]}, "6": {"kurz": "Elstra – Demitz", "titel": "Elstra – Gödlau – Galgenberg – Burkauer Berg – Butterberg – Demitz (Klosterberg)", "n": 10, "p": [216, 228]}, "7": {"kurz": "Goldbach – Neustadt", "titel": "Goldbacher Quetschzone – Großharthau – Wesenitztal – Stolpen – Großens Berg – Langenwolmsdorf – Polenz – Karnberg – Neustadt", "n": 14, "p": [228, 245]}, "8": {"kurz": "Beiersdorf – Löbau", "titel": "Beiersdorf – Bieleboh – Cunewalde – Czorneboh – Hochstein – Bubenik – Löbau", "n": 11, "p": [245, 254]}, "9": {"kurz": "Reichenbach – Königshain", "titel": "Reichenbach – Biesig – Hilbersdorf – Königshain", "n": 9, "p": [254, 259]}, "10": {"kurz": "Görlitz – Niesky, Neißetal", "titel": "Ebersbach bei Görlitz – Kunnersdorf – Kodersdorf – Groß Radisch – Horscha – Sproitz – Niesky, dazu das Neißetal von St. Marienthal bis Rohnau", "n": 26, "p": [262, 283]}, "11": {"kurz": "Zittauer Gebirge", "titel": "Zittau – Töpfer – Oybin – Jonsdorf – Mühlsteinbrüche – Lausche – Kohlhau – Warnsdorf (Varnsdorf)", "n": 15, "p": [284, 293]}, "12": {"kurz": "Großschönau – Warnsdorf", "titel": "Großschönau – Lindeberg – Schwarzer Stein – Weißer Stein – Warnsdorfer Spitzberg – Seifhennersdorf – [Rumburg – Waldecke]", "n": 9, "p": [297, 300]}}};
+// =====================================================================
+// Neue Seitenleiste der Geotopkarte Sachsen
+// Gleicher Aufbau wie in den Führern (Kopf mit Suche, Filter-Knopf und Reitern),
+// aber mit drei Arten von Gruppen im Inhaltsverzeichnis:
+//   – Geotope nach geologischer Region (Liste nach Naturraum gegliedert),
+//   – Becks Touren 1897 und Begers Exkursionen 1914 (nummerierte Route; die Daten
+//     werden wie bisher erst beim Öffnen geladen).
+// Suche und Filter wirken auf die Geotope. Ersetzt werden renderList(), select() und
+// closeDetail(); alles Übrige der Karte (Beck-/Beger-Ebenen, Steckbriefe, Dialoge) bleibt.
+// =====================================================================
+var SB = null;
+function renderList(){ if(SB) SB.refresh(); }
+function select(id,opt){ if(SB) SB.select(id,opt||{}); }
+function closeDetail(){ if(SB) SB.close(); }
+SB = (function(){
+  const $q = s => document.querySelector(s);
+  const P = { tab:'toc', open:null, view:true, shown:200, hover:null, ctx:null, loading:null };
+  const isMobile = () => matchMedia('(max-width:760px)').matches;
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmtN = n => Number(n).toLocaleString('de-DE');
+  const TOUR = SB_TOURMETA;   // Titel, Zahl der Stellen und Seiten je Tour (beim Bauen aus den JSON-Dateien übernommen)
+  const RV = ['--r1','--r2','--r3','--r4','--r5','--r6','--r7','--r9','--r10'];
+
+  // ---------- Gruppen ----------
+  // Schlüssel: 'r:Region' (Geotope), 'b:Tour' (Beck), 'g:Tour' (Beger)
+  const OTHER='sonstige';
+  const regOf = o => REGIONS.includes(o.gr) ? o.gr : OTHER;
+  const GEO = new Map();
+  for(const o of D.slice().sort((a,b)=>(a.nr?0:1)-(b.nr?0:1)||(a.nr||'').localeCompare(b.nr||'','de')||a.nm.localeCompare(b.nm,'de'))){
+    const k='r:'+regOf(o); if(!GEO.has(k)) GEO.set(k,[]); GEO.get(k).push(o);
+  }
+  const SECTIONS = [
+    {name:'Geotope nach geologischer Region', ks:[...REGIONS.map(r=>'r:'+r), 'r:'+OTHER].filter(k=>GEO.has(k))},
+    {name:'Becks Wegweiser durch das Dresdner Elbtal · 1897', ks:Object.keys(TOUR.beck).map(t=>'b:'+t)},
+    {name:'Begers Führer durch die Lausitz · 1914', ks:Object.keys(TOUR.beger).map(t=>'g:'+t)}
+  ];
+  const KEYS = SECTIONS.flatMap(s=>s.ks);
+  const kind = k => k[0]==='r' ? 'geo' : k[0]==='b' ? 'beck' : 'beger';
+  function G(k){
+    const v=k.slice(2);
+    if(kind(k)==='geo'){ const i=REGIONS.indexOf(v); return {nr:String(GEO.get(k).length), kurz:v==='sonstige'?'ohne Regionsangabe':v, titel:'', cv:i>=0?regionVar(v):'--c-none', lab:v==='sonstige'?'ohne Region':v, route:false, nums:false, badge:true}; }
+    const T=TOUR[kind(k)][v], rn=kind(k)==='beck'?BRN[+v]:GRN[+v];
+    return {nr:rn, kurz:T.kurz, titel:T.titel, cv:kind(k)==='beck'?'--c-beck':'--c-beger', lab:(kind(k)==='beck'?'Tour ':'Exkursion ')+rn, route:true, nums:true, pages:'S. '+T.p[0]+'–'+T.p[1], n:T.n};
+  }
+  // Stellen einer Gruppe; Beck und Beger erst nach dem Laden
+  function items(k){
+    if(kind(k)==='geo') return GEO.get(k);
+    const src=kind(k)==='beck'?beck:beger; if(!src) return null;
+    return src.rows.filter(o=>o.tour===+k.slice(2)).sort((a,b)=>a.nr-b.nr);
+  }
+  const keyOf = (k,o) => kind(k)==='geo' ? 'g'+o.id : (kind(k)==='beck'?'b':'bg')+o.nr;
+  const llOf = o => [o.lat,o.lon];
+  const nameOf = o => o.nm || o.heute;
+
+  // ---------- Treffer der Suche und Filter (nur Geotope) ----------
+  let vis = new Set();
+  function computeVisible(){
+    const r=state.rad; if(P.tab!=='near') state.rad=0;
+    try{ vis=new Set(D.filter(o=>matches(o)).map(o=>o.id)); } finally { state.rad=r; }
+  }
+  const chipBtns = () => [...document.querySelectorAll('#chips .chip')];
+  const typesFiltered = () => chipBtns().some(b=>!state.types.has(b.dataset.k));
+  // Häkchen: wann gelten sie als Filter?
+  const CHK = [['#fUrl',el=>el.checked,'nur mit LfULG-Steckbrief'],['#fApprox',el=>!el.checked,'ohne Geotope ohne Koordinaten'],['#fDel',el=>el.checked,'mit zur Löschung vorgemerkten']];
+  function activeFilters(){
+    const out=[];
+    if(typesFiltered()) out.push({kind:'types', label:'Typ: '+chipBtns().filter(b=>state.types.has(b.dataset.k)).map(b=>b.textContent.replace(/\s*\d+\s*$/,'').trim()).join(', ')});
+    for(const el of document.querySelectorAll('#fpanel select')){
+      if(el.closest('.sb-legacy')) continue;
+      if(el.value!=='' && el.selectedIndex>0){
+        const lab=(document.querySelector(`label[for="${el.id}"]`)||{}).textContent||'';
+        out.push({kind:'sel', el, label:(lab?lab.trim()+': ':'')+el.options[el.selectedIndex].text.replace(/\s*\(\d[\d.]*\)\s*$/,'')});
+      }
+    }
+    for(const [s,on,label] of CHK){ const el=$q(s); if(el && on(el)) out.push({kind:'chk', el, label}); }
+    return out;
+  }
+  const filtersOn = () => !!state.q || activeFilters().length>0;
+
+  // ---------- Karte ----------
+  const numLayer=L.layerGroup().addTo(map), numM=new Map();
+  map.createPane('sbnum'); map.getPane('sbnum').style.zIndex=640;
+  let lines=[];
+  const focusK = () => P.hover || (P.tab==='toc' ? P.open : null);
+  function styled(o){
+    const s=styleOf(o), fk=focusK();
+    if(fk && !(kind(fk)==='geo' && regOf(o)===fk.slice(2))) return {...s, fillOpacity:(s.fillOpacity||0.9)*0.25, opacity:0.3};
+    return s;
+  }
+  // Beck- und Beger-Rauten bzw. -Quadrate ausblenden, solange deren Gruppe als nummerierte Route offen ist
+  function tourLayers(){
+    const k=P.tab==='toc'?P.open:null;
+    const bt = k&&kind(k)==='beck' ? '-1' : '', gt = k&&kind(k)==='beger' ? '-1' : '';
+    if(state.beckTour!==bt){ state.beckTour=bt; drawBeck(); }
+    if(state.begerTour!==gt){ state.begerTour=gt; drawBeger(); }
+  }
+  function drawPoints(){
+    pointLayer.clearLayers(); numLayer.clearLayers(); numM.clear();
+    for(const l of lines) map.removeLayer(l); lines=[];
+    for(const id of vis){ const m=markers.get(id); if(m){ m.setStyle(styled(byId.get(id))); pointLayer.addLayer(m); } }
+    tourLayers();
+    const k=P.tab==='toc'?P.open:null; if(!k || kind(k)==='geo') return;
+    const arr=items(k); if(!arr) return;
+    lines.push(L.polyline(arr.map(llOf),{renderer,color:css('--fg'),weight:2,opacity:.55,dashArray:'5 6',interactive:false}).addTo(map));
+    const selNr = kind(k)==='beck' ? state.beckSel : state.begerSel;
+    arr.forEach((o,i)=>{
+      const cls=[o.approx?'approx':'', selNr===o.nr?'sel':''].join(' ').trim();
+      const mk=L.marker(llOf(o),{pane:'sbnum',keyboard:false,zIndexOffset:selNr===o.nr?1000:i,
+        icon:L.divIcon({className:'numicon',html:`<span class="${cls}" style="--c:var(${G(k).cv})">${i+1}</span>`,iconSize:[22,22],iconAnchor:[11,11]})});
+      mk.bindTooltip(`${esc(nameOf(o))}<small>${esc(G(k).lab)}, Stelle ${i+1}</small>`,{direction:'top',offset:[0,-12]});
+      mk.on('click',()=>pick(k,o,false));
+      numLayer.addLayer(mk); numM.set(keyOf(k,o),mk);
+    });
+  }
+  function refocus(){ for(const id of vis){ const m=markers.get(id); if(m) m.setStyle(styled(byId.get(id))); } }
+  function fitOpts(maxZoom){ return {paddingTopLeft:[40, isMobile()?80:40], paddingBottomRight:[40, isMobile()? sheetH+24 : 40], maxZoom:maxZoom||13, duration:reduce()?0:0.7}; }
+  function fitArr(arr,maxZoom){ const pts=(arr||[]).filter(o=>o.pos!=='tk').map(llOf); if(pts.length) map.flyToBounds(L.latLngBounds(pts),fitOpts(maxZoom)); }
+  function flyTo(o,zmin){
+    const z=Math.max(map.getZoom(), zmin||13); let ll=L.latLng(llOf(o));
+    if(isMobile()){ const p=map.project(ll,z).add([0, sheetH/2]); ll=map.unproject(p,z); }
+    map.flyTo(ll, z, {duration:reduce()?0:0.8});
+  }
+
+  // ---------- Kopf ----------
+  function renderHead(){
+    const af=activeFilters(), a=$q('#active');
+    a.hidden=!af.length; a._af=af;
+    a.innerHTML=af.map((f,i)=>`<button class="achip" type="button" data-i="${i}" title="Diesen Filter entfernen"><span>${esc(f.label)}</span><b aria-hidden="true">×</b></button>`).join('');
+    $q('#fBadge').hidden=!af.length; $q('#fBadge').textContent=af.length;
+    $q('#tabAllN').textContent = filtersOn() ? fmtN(vis.size) : fmtN(D.filter(o=>!o.del).length);
+    $q('#tabTocN').textContent = KEYS.length;
+    const tn=$q('#tabNear');
+    if(state.near && tn.hidden){ tn.hidden=false; P.tab='near'; computeVisible(); }
+    if(!state.near && !tn.hidden){ tn.hidden=true; if(P.tab==='near') P.tab='all'; computeVisible(); }
+    for(const b of document.querySelectorAll('.tabs [data-tab]')) b.setAttribute('aria-selected', b.dataset.tab===P.tab);
+  }
+
+  // ---------- Ansichten ----------
+  function barHtml(arr){
+    const c=new Map(); for(const o of arr){ const v=state.colorBy==='region'?regionVar(o.gr):typeVar(o.t); c.set(v,(c.get(v)||0)+1); }
+    return `<span class="bar" aria-hidden="true">${[...c].sort((a,b)=>b[1]-a[1]).map(([cv,n])=>`<i style="--c:var(${cv});flex:${n}"></i>`).join('')}</span>`;
+  }
+  const cvOf = o => state.colorBy==='region'?regionVar(o.gr):typeVar(o.t);
+  const approxGeo = o => o.pos==='tk'||(o.pos==='est'&&!o.fix);
+  const tagGeo = o => o.url?'<span class="tag" title="Offizieller Steckbrief auf geologie.sachsen.de">LfULG</span>':'';
+  function tocView(){
+    const on=filtersOn();
+    let h=`<p class="vhead pad">${on?`<b>${fmtN(vis.size)}</b> passende Geotope. Suche und Filter wirken auf die Geotope, nicht auf Beck und Beger.`:`<b>${fmtN(D.filter(o=>!o.del).length)}</b> Geotope in ${GEO.size} Regionen, dazu Becks 14 Touren und Begers 12 Exkursionen. Eine Gruppe anklicken, um ihre Stellen zu sehen.`}</p>`;
+    for(const s of SECTIONS){
+      h+=`<h3 class="gh pad" id="sbsec-${s.ks[0][0]}">${esc(s.name)}</h3><ul class="exl">`;
+      for(const k of s.ks){
+        const g=G(k);
+        let m, bar='', dim=false;
+        if(kind(k)==='geo'){
+          const all=GEO.get(k).filter(o=>!o.del||state.del), hit=all.filter(o=>vis.has(o.id));
+          m = on ? `<b>${hit.length}</b> von ${all.length} Geotopen` : `${all.length} Geotope`;
+          bar=barHtml(on?hit:all); dim=on&&!hit.length;
+          g.nr=String(on?hit.length:all.length);
+        } else m=`${g.n} Stellen · ${g.pages}`;
+        h+=`<li><button class="exc${dim?' dim':''}${g.badge?' cnt':''}" type="button" data-k="${esc(k)}" style="--c:var(${g.cv})">
+          <span class="exn${g.nr.length>2?' long':''}">${esc(g.nr)}</span>
+          <span><span class="ext">${esc(g.kurz)}</span><span class="exm">${m}</span>${bar}</span>
+          <span class="chev" aria-hidden="true">›</span></button></li>`;
+      }
+      h+='</ul>';
+    }
+    return h+'<div style="height:24px"></div>';
+  }
+  function groupView(k){
+    const g=G(k), sec=SECTIONS.find(s=>s.ks.includes(k)), i=sec.ks.indexOf(k);
+    const pk=sec.ks[i-1]||null, nk=sec.ks[i+1]||null;
+    const arr=items(k);
+    let h=`<div class="exhead pad" style="--c:var(${g.cv})">
+      <button class="linkbtn" type="button" data-act="toc">← Übersicht</button>
+      <div class="exhrow"><span class="exn${g.nr.length>2?' long':''}">${esc(kind(k)==='geo'?'':g.nr)||'◆'}</span><div><h2${g.kurz.length>34?' class="long"':''}>${esc(g.kurz)}</h2>${g.titel&&g.titel!==g.kurz?`<p class="ttl2">${esc(g.titel)}</p>`:''}</div></div>`;
+    if(!arr){
+      return h+`<p class="exmeta">${P.loading==='err'?'Die Daten ließen sich nicht laden.':'Daten werden geladen …'}</p></div>`;
+    }
+    if(kind(k)==='geo'){
+      const all=arr.filter(o=>!o.del||state.del), hit=all.filter(o=>vis.has(o.id));
+      h+=`<p class="exmeta">${all.length} Geotope${filtersOn()?` · ${hit.length} passen zu Suche/Filter`:''} · nach Naturraum</p>
+        <div class="btnrow"><button class="btn" type="button" data-act="fit">Ganze Region zeigen</button></div></div><ol class="list sblist">`;
+      let last=null;
+      for(const o of all){
+        const sg=o.nr||'ohne Naturraum';
+        if(sg!==last){ last=sg; h+=`<li class="rseg">${esc(sg)}</li>`; }
+        const off=!vis.has(o.id);
+        h+=`<li class="item${off?' off':''}" tabindex="0" data-key="g${o.id}" ${o.id===state.sel?'aria-current="true"':''} style="--c:var(${cvOf(o)})"><span class="dot${approxGeo(o)?' approx':''}"></span><div><div class="t">${esc(o.nm)}${tagGeo(o)}</div>${state.q&&!off?snip(o):`<div class="s">${esc(o.g||'')}</div>`}</div><span class="nr">${o.id}</span></li>`;
+      }
+      h+='</ol>';
+    } else {
+      const src=kind(k)==='beck'?'beck':'beger', selNr=kind(k)==='beck'?state.beckSel:state.begerSel;
+      h+=`<p class="exmeta">${arr.length} Stellen · ${g.pages}</p>
+        <div class="btnrow"><button class="btn" type="button" data-act="fit">Ganze Route zeigen</button><button class="btn" type="button" data-act="about">Begriffe ${src==='beck'?'1897':'1914'} → heute</button></div></div>
+        <ol class="route" style="--rc:var(${g.cv})">`;
+      arr.forEach((o,i)=>{
+        h+=`<li class="stop" tabindex="0" data-key="${keyOf(k,o)}" ${o.nr===selNr?'aria-current="true"':''} style="--c:var(${g.cv})"><span class="num${o.approx?' approx':''}">${i+1}</span><div><div class="t">${esc(o.heute)}${o.geotop_id?'<span class="tag" title="Im Geotopkataster geführt">Geotop</span>':''}</div></div><span class="nr">S. ${o[src].von}</span></li>`;
+      });
+      h+='</ol>';
+    }
+    h+=`<div class="exnav">${pk?`<button class="btn" type="button" data-act="grp" data-k="${esc(pk)}">‹ ${esc(G(pk).kurz)}</button>`:'<span></span>'}${nk?`<button class="btn" type="button" data-act="grp" data-k="${esc(nk)}">${esc(G(nk).kurz)} ›</button>`:''}</div>`;
+    return h;
+  }
+  function listView(){
+    const near=P.tab==='near';
+    let arr=[...vis].map(id=>byId.get(id));
+    if(!near && P.view){ const bb=map.getBounds(); arr=arr.filter(o=>bb.contains(llOf(o))); }
+    arr.sort(near?(a,b)=>a._d-b._d:(a,b)=>a.nm.localeCompare(b.nm,'de'));
+    let h='';
+    if(near) h+=`<div class="nearrow pad"><label for="sbRad">Umkreis um dich</label><select id="sbRad">${[0,2,5,10,25,50].map(r=>`<option value="${r}" ${state.rad===r?'selected':''}>${r?r+' km':'ganz Sachsen'}</option>`).join('')}</select></div>`;
+    h+=`<div class="resbar pad"><span class="count">${near?`<b>${fmtN(arr.length)}</b> nach Entfernung`:P.view?`<b>${fmtN(arr.length)}</b> von ${fmtN(vis.size)} im Kartenausschnitt`:`<b>${fmtN(arr.length)}</b> Geotope`}</span>${near?'':`<label class="swl"><input type="checkbox" id="sbView" ${P.view?'checked':''}> nur Kartenausschnitt</label>`}</div>`;
+    if(!arr.length) return h+`<p class="empty">${!near&&P.view&&vis.size?'Im Kartenausschnitt liegt kein passendes Geotop.<br>Zoome heraus oder schalte „nur Kartenausschnitt“ ab.':'Kein Geotop passt.<br>Lockere die Suche oder setze die Filter zurück.'}</p>`;
+    h+='<ol class="list sblist">';
+    for(const o of arr.slice(0,P.shown)){
+      const right = near&&isFinite(o._d) ? `<span class="dist">${fmtKm(o._d)}</span>` : `<span class="nr">${o.pos==='est'?'neu':o.id}</span>`;
+      h+=`<li class="item" tabindex="0" data-key="g${o.id}" ${o.id===state.sel?'aria-current="true"':''} style="--c:var(${cvOf(o)})"><span class="dot${approxGeo(o)?' approx':''}"></span><div><div class="t">${esc(o.nm)}${tagGeo(o)}</div>${state.q?snip(o):`<div class="s">${esc([o.g,o.gr&&REGIONS.includes(o.gr)?o.gr:''].filter(Boolean).join(' · '))}</div>`}</div>${right}</li>`;
+    }
+    if(arr.length>P.shown) h+=`<li><button class="btn more" type="button" data-act="more">Weitere ${fmtN(arr.length-P.shown)} anzeigen</button></li>`;
+    return h+'</ol>';
+  }
+  function renderView(){ $q('#view').innerHTML = P.tab==='toc' ? (P.open ? groupView(P.open) : tocView()) : listView(); }
+
+  // Fundstelle der Suche
+  function findIn(field,w){ let s='',idx=[]; for(let i=0;i<field.length;i++){ for(const ch of norm(field[i])){ s+=ch; idx.push(i); } } const p=s.indexOf(w); if(p<0) return null; return [idx[p], idx[p+w.length-1]+1]; }
+  function snip(o){
+    const words=String(state.q).split(/\s+/).filter(Boolean);
+    for(const w of words) if(findIn(o.nm,w)) return `<div class="s">${esc(o.g||'')}</div>`;
+    for(const field of [o.kb,o.lb,o.ge,o.g,o.an,o.s1]){
+      if(!field) continue;
+      for(const w of words){
+        const r=findIn(field,w); if(!r) continue;
+        let a=Math.max(0,r[0]-55), b=Math.min(field.length,r[1]+75);
+        if(a>0){ const sp=field.indexOf(' ',a); if(sp>-1&&sp<r[0]) a=sp+1; }
+        if(b<field.length){ const sp=field.lastIndexOf(' ',b); if(sp>r[1]) b=sp; }
+        return `<div class="s snip">${a>0?'… ':''}${esc(field.slice(a,r[0]))}<mark>${esc(field.slice(r[0],r[1]))}</mark>${esc(field.slice(r[1],b))}${b<field.length?' …':''}</div>`;
+      }
+    }
+    return `<div class="s">${esc(o.g||'')}</div>`;
+  }
+
+  function refresh(){ computeVisible(); renderHead(); drawPoints(); renderView(); }
+
+  // ---------- Wechsel der Ansichten ----------
+  function setTab(t){ P.tab=t; P.shown=200; P.hover=null; update(); $q('#scroller').scrollTop=0;
+    if(t==='toc' && P.open) fitArr(items(P.open));
+    if(t==='near') fitNear(); }
+  async function openGroup(k){
+    P.tab='toc'; P.open=k; P.ctx=k; P.hover=null; P.loading=null;
+    update(); $q('#scroller').scrollTop=0;
+    if(isMobile() && sheet==='peek') setSheet('half');
+    if(kind(k)!=='geo' && !items(k)){
+      try{ kind(k)==='beck' ? await setBeck(true) : await setBeger(true); }catch(e){ P.loading='err'; }
+      if(P.open!==k) return;
+      if(!items(k)) P.loading='err';
+      drawPoints(); renderView();
+    } else if(kind(k)==='beck' && !state.beck){ setBeck(true); }
+    else if(kind(k)==='beger' && !state.beger){ setBeger(true); }
+    fitArr(items(k));
+  }
+  function openToc(){
+    const k=P.open; P.open=null; P.hover=null; update();
+    const pts=[...vis].map(id=>byId.get(id)).filter(o=>o.pos!=='tk').map(llOf); if(pts.length) map.flyToBounds(L.latLngBounds(pts),fitOpts(14));
+    const b=k && $q(`#view .exc[data-k="${CSS.escape(k)}"]`);
+    if(b){ b.scrollIntoView({block:'center'}); b.focus({preventScroll:true}); } else $q('#scroller').scrollTop=0;
+  }
+
+  // ---------- Auswahl und Steckbrief ----------
+  // Geotop: wie bisher, nur mit Blättern; Beck/Beger: die vorhandenen Funktionen selectBeck/selectBeger
+  function selectGeo(id,{fly}){
+    const o=byId.get(id); if(!o) return;
+    clearBeckSel(); clearBegerSel(); state.sel=id;
+    renderDetail(o); $q('#detail').hidden=false; drawSel();
+    if(fly) flyTo(o);
+    if(isMobile() && sheet==='peek') setSheet('half');
+    try{ history.replaceState(null,'','#g'+id); }catch(e){}
+    syncNav();
+  }
+  function pick(k,o,fly){
+    if(kind(k)==='geo') return selectGeo(o.id,{fly});
+    P.ctx=k;
+    (kind(k)==='beck'?selectBeck(o.nr,{fly:false}):selectBeger(o.nr,{fly:false})).then(()=>{ if(fly) flyTo(o); syncNav(); });
+    if(isMobile() && sheet==='peek') setSheet('half');
+  }
+  // Kopf des Steckbriefs passend zur gerade gezeigten Stelle (wird nach jedem neuen Steckbrief aufgerufen)
+  function current(){
+    if(state.beckSel!=null && beck){ const o=beck.byNr.get(state.beckSel); return o && {k:'b:'+o.tour, o}; }
+    if(state.begerSel!=null && beger){ const o=beger.byNr.get(state.begerSel); return o && {k:'g:'+o.tour, o}; }
+    if(state.sel!=null){ const o=byId.get(state.sel); if(!o) return null; const k=(P.open&&kind(P.open)==='geo'&&regOf(o)===P.open.slice(2))?P.open:'r:'+regOf(o); return {k,o}; }
+    return null;
+  }
+  function syncNav(){
+    const c=current(); if(!c) return;
+    const {k,o}=c, arr=(items(k)||[]).filter(x=>kind(k)!=='geo'||!x.del||state.del), g=G(k);
+    P.ctx=k;
+    const i=arr.indexOf(o);
+    $q('#prev').disabled=i<=0; $q('#next').disabled=i<0||i>=arr.length-1;
+    $q('#stepTxt').textContent= i>=0 ? `${i+1} von ${arr.length}` : '';
+    const cr=$q('#crumb'); cr.style.setProperty('--c',`var(${g.cv})`);
+    cr.innerHTML=`<span class="cn${g.nr.length>2?' long':''}">${esc(kind(k)==='geo'?'◆':g.nr)}</span>${esc(g.kurz)}${kind(k)==='geo'&&o.nr?` <small>· ${esc(o.nr)}</small>`:''}`;
+    cr.title=`${g.lab} ganz zeigen`;
+    $q('#back').textContent = P.tab==='toc' ? (P.open ? `← ${kind(P.open)==='geo'?'Region':G(P.open).lab}` : '← Übersicht') : '← Liste';
+    for(const li of document.querySelectorAll('#view [data-key]')) li.toggleAttribute('aria-current', li.dataset.key===keyOf(k,o));
+    if(P.tab==='toc' && P.open && kind(P.open)!=='geo') drawPoints();
+  }
+  new MutationObserver(()=>{ if(!$q('#detail').hidden) syncNav(); }).observe($q('#dbody'),{childList:true});
+  function step(d){
+    const c=current(); if(!c) return;
+    const arr=(items(c.k)||[]).filter(x=>kind(c.k)!=='geo'||!x.del||state.del), t=arr[arr.indexOf(c.o)+d];
+    if(t) pick(c.k,t,true);
+  }
+  function closeIt(){
+    const c=current();
+    $q('#detail').hidden=true; state.sel=null; drawSel(); clearBeckSel(); clearBegerSel();
+    try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+    for(const li of document.querySelectorAll('#view [aria-current]')) li.removeAttribute('aria-current');
+    drawPoints();
+    const li=c && $q(`#view [data-key="${keyOf(c.k,c.o)}"]`);
+    if(li){ li.scrollIntoView({block:'nearest'}); li.focus({preventScroll:true}); }
+  }
+
+  // ---------- Ereignisse ----------
+  for(const s of ['#zoomto','#back']){ const el=$q(s); if(el) el.replaceWith(el.cloneNode(true)); }
+  $q('#back').addEventListener('click',()=>closeDetail());
+  $q('#zoomto').addEventListener('click',()=>{ const c=current(); if(c) flyTo(c.o,15); });
+  $q('#prev').addEventListener('click',()=>step(-1));
+  $q('#next').addEventListener('click',()=>step(1));
+  $q('#crumb').addEventListener('click',()=>{ const k=P.ctx; closeDetail(); if(k) openGroup(k); });
+  document.addEventListener('keydown',e=>{
+    if($q('#detail').hidden || document.querySelector('dialog[open]')) return;
+    if(/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')) return;
+    if(e.key==='ArrowLeft') step(-1);
+    if(e.key==='ArrowRight') step(1);
+  });
+  function itemFromKey(key){
+    if(key[0]==='g' && key[1]!=='') { if(key.startsWith('bg')) return null; }
+    if(key.startsWith('bg')) return beger && {k:'g:'+beger.byNr.get(+key.slice(2)).tour, o:beger.byNr.get(+key.slice(2))};
+    if(key[0]==='b') return beck && {k:'b:'+beck.byNr.get(+key.slice(1)).tour, o:beck.byNr.get(+key.slice(1))};
+    const o=byId.get(+key.slice(1)); return o && {k:'r:'+regOf(o), o};
+  }
+  const view=$q('#view');
+  view.addEventListener('click',e=>{
+    const a=e.target.closest('[data-act]');
+    if(a){
+      const act=a.dataset.act;
+      if(act==='toc') openToc();
+      else if(act==='fit') fitArr(items(P.open));
+      else if(act==='grp') openGroup(a.dataset.k);
+      else if(act==='more'){ P.shown+=200; renderView(); }
+      else if(act==='about'){ kind(P.open)==='beck' ? openBeckAbout(a) : openBegerAbout(a); }
+      return;
+    }
+    const ex=e.target.closest('.exc'); if(ex){ openGroup(ex.dataset.k); return; }
+    const li=e.target.closest('[data-key]'); if(!li) return;
+    const it=itemFromKey(li.dataset.key); if(it) pick(it.k,it.o,true);
+  });
+  view.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const li=e.target.closest('[data-key]'); if(li){ const it=itemFromKey(li.dataset.key); if(it) pick(it.k,it.o,true); } }});
+  view.addEventListener('change',e=>{
+    if(e.target.id==='sbView'){ P.view=e.target.checked; renderView(); }
+    if(e.target.id==='sbRad'){ state.rad=+e.target.value; update(); fitNear(); }
+  });
+  view.addEventListener('mouseover',e=>{
+    if(P.tab==='toc' && !P.open){ const ex=e.target.closest('.exc'); const k=ex&&kind(ex.dataset.k)==='geo'?ex.dataset.k:null; if(k!==P.hover){ P.hover=k; refocus(); } }
+    const li=e.target.closest('[data-key]'); if(!li) return;
+    const key=li.dataset.key, m=numM.get(key)||(key[0]==='g'&&!key.startsWith('bg')?markers.get(+key.slice(1)):null);
+    if(m && (numLayer.hasLayer(m)||pointLayer.hasLayer(m))) m.openTooltip();
+  });
+  view.addEventListener('mouseout',e=>{ const li=e.target.closest('[data-key]'); if(li){ const key=li.dataset.key, m=numM.get(key)||(key[0]==='g'&&!key.startsWith('bg')?markers.get(+key.slice(1)):null); if(m) m.closeTooltip(); }});
+  view.addEventListener('mouseleave',()=>{ if(P.hover!==null){ P.hover=null; refocus(); } });
+  map.on('moveend',()=>{ if(P.tab==='all' && P.view && $q('#detail').hidden) renderView(); });
+  $q('.tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); if(b && b.dataset.tab!==P.tab) setTab(b.dataset.tab); });
+  $q('#infoToggle').addEventListener('click',e=>{ const open=$q('#infoBox').hidden; $q('#infoBox').hidden=!open; e.currentTarget.setAttribute('aria-expanded',open); if(isMobile()) setSheet(sheet); });
+  function toggleFilters(open){ $q('#fpanel').hidden=!open; $q('#fToggle').setAttribute('aria-expanded',open); if(open){ $q('#scroller').scrollTop=0; if(isMobile() && sheet==='peek') setSheet('half'); } }
+  $q('#fToggle').addEventListener('click',()=>toggleFilters($q('#fpanel').hidden));
+  $q('#fDone').addEventListener('click',()=>toggleFilters(false));
+  $q('#active').addEventListener('click',e=>{
+    const b=e.target.closest('[data-i]'); if(!b) return;
+    const f=$q('#active')._af[+b.dataset.i]; if(!f) return;
+    if(f.kind==='types'){ state.types=new Set(TYPES.map(t=>t.k)); update(); }
+    else if(f.kind==='sel'){ f.el.selectedIndex=0; f.el.dispatchEvent(new Event('change',{bubbles:true})); }
+    else if(f.kind==='chk'){ f.el.checked=!f.el.checked; f.el.dispatchEvent(new Event('change',{bubbles:true})); }
+  });
+  $q('#fpanel').addEventListener('change',()=>setTimeout(renderHead,0));
+
+  // ---------- Handy: Blatt mit drei Höhen ----------
+  const panel=$q('#panel');
+  let sheet='half', sheetH=0;
+  function peekPx(){ return Math.round($q('#grab').offsetHeight + panel.querySelector('.ptop').offsetHeight); }
+  function setSheet(s){
+    if(!isMobile()){ panel.style.removeProperty('--sh'); sheetH=0; return; }
+    sheet=s; const vh=window.innerHeight, pk=peekPx();
+    sheetH = s==='peek' ? pk : s==='full' ? Math.round(vh*0.9) : Math.max(pk, Math.round(vh*0.5));
+    panel.style.setProperty('--sh', sheetH+'px'); document.documentElement.style.setProperty('--peek', pk+'px');
+  }
+  (function(){
+    const g=$q('#grab'); let y0=0, h0=0, moved=false, dragging=false;
+    const cycle=()=>setSheet(sheet==='peek'?'half':sheet==='half'?'full':'peek');
+    g.addEventListener('pointerdown',e=>{ if(!isMobile()) return; dragging=true; moved=false; y0=e.clientY; h0=panel.getBoundingClientRect().height; g.setPointerCapture(e.pointerId); panel.classList.add('dragging'); });
+    g.addEventListener('pointermove',e=>{ if(!dragging) return; const dy=y0-e.clientY; if(Math.abs(dy)>4) moved=true; panel.style.setProperty('--sh', Math.min(window.innerHeight*0.94, Math.max(peekPx(), h0+dy))+'px'); });
+    const end=()=>{ if(!dragging) return; dragging=false; panel.classList.remove('dragging');
+      if(!moved){ cycle(); return; }
+      const h=panel.getBoundingClientRect().height, vh=window.innerHeight;
+      setSheet([['peek',peekPx()],['half',vh*0.5],['full',vh*0.9]].sort((a,b)=>Math.abs(a[1]-h)-Math.abs(b[1]-h))[0][0]); };
+    g.addEventListener('pointerup',end); g.addEventListener('pointercancel',end);
+    g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); cycle(); }});
+    window.addEventListener('resize',()=>setSheet(sheet));
+  })();
+  for(const s of ['#nearRow','#fView']){ const el=$q(s); if(el) (el.closest('label')||el).classList.add('sb-legacy'); }
+  setSheet('half');
+  if(isMobile() && !location.hash) setTimeout(()=>{ const pts=D.filter(o=>o.pos!=='tk').map(llOf); map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[24,70],paddingBottomRight:[24,sheetH+12]}); },0);
+  // Aufruf aus der Übersicht mit ?fuehrer=beck bzw. beger: im Inhaltsverzeichnis gleich zu diesem Führer springen
+  if(FUEHRER_PARAM==='beck'||FUEHRER_PARAM==='beger') setTimeout(()=>{ const h=$q('#sbsec-'+(FUEHRER_PARAM==='beck'?'b':'g')); if(h) h.scrollIntoView({block:'start'}); },50);
+  return { refresh, select:selectGeo, close:closeIt };
+})();
 
 // ---------- Start ----------
 const bounds=L.latLngBounds(D.filter(o=>o.pos!=='tk').map(o=>[o.lat,o.lon]));
