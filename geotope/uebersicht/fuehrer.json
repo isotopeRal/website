@@ -325,6 +325,31 @@
           }
         }
       ]
+    },
+    {
+      "id": "elsass",
+      "name": "Elsass und Vogesen",
+      "titel": "Der Elsass-Führer von 1900 heute",
+      "seite": "elsass/",
+      "farbe": "r6",
+      "text": "Sandsteinburgen der Nordvogesen, die Pflanzenfundstelle von Sulzbad, die Lösswände von Achenheim, Silbergruben bei Markirch, Vogesenseen und Endmoränen, der Sundgau und der Pfirter Jura – 341 Stellen aus den Exkursionen von Benecke, Bücking, Schumacher und van Werveke, mit vollständigem Originaltext, allen 56 Abbildungen und den geologischen Karten des BRGM.",
+      "fuehrer": [
+        {
+          "id": "benecke1900",
+          "kurz": "Benecke u. a. 1900",
+          "titel": "Geologischer Führer durch das Elsass",
+          "autor": "E. W. Benecke, H. Bücking, E. Schumacher, L. van Werveke",
+          "jahr": 1900,
+          "link": "elsass/",
+          "punkte": {
+            "datei": "elsass/index.html",
+            "skript": "elsdata",
+            "liste": "rows",
+            "lat": "la",
+            "lon": "lo"
+          }
+        }
+      ]
     }
   ]
 }
