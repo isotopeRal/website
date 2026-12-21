@@ -6,7 +6,7 @@
       "name": "Sachsen",
       "titel": "Geotope in Sachsen",
       "seite": "sachsen/",
-      "text": "Geotopkataster des LfULG mit Aufschlüssen, Felsen, Findlingen, Quellen und Höhlen; dazu zwei historische Führer als zuschaltbare Ebenen.",
+      "text": "Geotopkataster des LfULG mit Aufschlüssen, Felsen, Findlingen, Quellen und Höhlen; dazu drei historische Führer als zuschaltbare Ebenen.",
       "fuehrer": [
         {
           "id": "geotope",
@@ -48,6 +48,20 @@
           "link": "sachsen/?fuehrer=beger",
           "punkte": {
             "datei": "sachsen/beger/beger1914.json",
+            "liste": "rows",
+            "lat": "lat",
+            "lon": "lon"
+          }
+        },
+        {
+          "id": "credner",
+          "kurz": "Credner 1880",
+          "titel": "Geologischer Führer durch das sächsische Granulitgebirge",
+          "autor": "H. Credner",
+          "jahr": 1880,
+          "link": "sachsen/?fuehrer=credner",
+          "punkte": {
+            "datei": "sachsen/credner/credner1880.json",
             "liste": "rows",
             "lat": "lat",
             "lon": "lon"
