@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Geotope Sachsen</title>
-<meta name="claude:search" content="Geotope in Sachsen: interaktive Karte der Geotope des LfULG-Katasters mit Steckbriefen, dazu Becks geologischer Wegweiser 1897 und Begers Lausitz-Führer 1914 als Routen. Links ein Inhaltsverzeichnis nach geologischer Region und nach den historischen Touren, eine Liste aller Geotope mit Suche und Filtern.">
+<meta name="claude:search" content="Geotope in Sachsen: interaktive Karte der Geotope des LfULG-Katasters mit Steckbriefen, dazu Becks geologischer Wegweiser 1897 und Begers Lausitz-Führer 1914 und Credners Führer durch das Granulitgebirge 1880 als Routen. Links ein Inhaltsverzeichnis nach geologischer Region und nach den historischen Touren, eine Liste aller Geotope mit Suche und Filtern.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -266,6 +266,24 @@ dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere;white-space:pre-line}
 .bg.sel{box-shadow:0 0 0 2px var(--halo),0 0 0 4.5px var(--accent)}
 .legend .sw.bg{border-radius:1px;width:9px;height:9px;margin:0 1px;background:var(--c-beger);box-shadow:0 0 0 1.5px var(--halo)}
 .legend .sw.bg.approx{background:transparent;box-shadow:none;border:1.4px dashed var(--c-beger)}
+/* ---------- Historische Führer: Credner 1880 (Dreieck) ---------- */
+:root{--c-credner:#a1340f}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-credner:#ffa27a}}
+:root[data-theme="dark"]{--c-credner:#ffa27a}
+.basemap{width:206px}
+.leaflet-top{z-index:1001}                                  /* Ebenen-Menü liegt über der Legende */
+.basemap .basebody{max-height:calc(100vh - 70px);overflow-y:auto}
+.legend details>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:14px;font:600 11px/1 var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.legend details>summary::-webkit-details-marker{display:none}
+.legend details>summary::after{content:"▾"}
+.legend details:not([open])>summary::after{content:"▸"}
+.legend details[open]>summary{margin-bottom:6px}
+.cr{display:block;width:16px;height:16px;overflow:visible}
+.cr path{fill:var(--c-credner);stroke:var(--halo);stroke-width:1.5;stroke-linejoin:round;paint-order:stroke}
+.cr.approx path{fill:var(--halo);stroke:var(--c-credner);stroke-width:1.6;stroke-dasharray:3 1.8}
+.cr.sel{filter:drop-shadow(0 0 0 var(--halo)) drop-shadow(0 0 2px var(--accent)) drop-shadow(0 0 2px var(--accent))}
+.cr.sel path{stroke:var(--accent);stroke-width:2.6;stroke-dasharray:none}
+.legend .cr{width:12px;height:12px;flex:none}
 dialog.bdlg{border:1px solid var(--line-strong);border-radius:8px;background:var(--panel);color:var(--fg);padding:0;width:min(720px,calc(100vw - 32px));max-height:min(86vh,900px);box-shadow:0 18px 60px rgba(0,0,0,.28)}
 dialog.bdlg::backdrop{background:rgba(12,18,16,.55)}
 .bdlg-in{display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:min(86vh,900px)}
@@ -463,14 +481,14 @@ mark{background:color-mix(in srgb,var(--warn) 32%,transparent);color:inherit;bor
       <div class="titlerow">
         <div class="tt">
           <a class="eyebrow uplink" href="../">← Alle geologischen Führer</a>
-          <div class="eyebrow">Geotopkataster LfULG · mit Beck 1897 und Beger 1914</div>
+          <div class="eyebrow">Geotopkataster LfULG · mit Beck 1897, Beger 1914 und Credner 1880</div>
           <h1>Geotope in Sachsen</h1>
         </div>
         <button class="iconbtn" id="infoToggle" type="button" aria-expanded="false" aria-controls="infoBox" title="Über die Karte">i</button>
       </div>
       <div class="infobox" id="infoBox" hidden>
         <p id="sub">Aufschlüsse, Felsen, Findlinge, Quellen und Höhlen. Klick auf einen Punkt öffnet den Steckbrief.</p>
-        <p>Becks „Geologischer Wegweiser durch das Dresdner Elbthalgebiet“ (1897) und Begers „Geologischer Führer durch die Lausitz“ (1914) stehen im Inhaltsverzeichnis als Routen; als Ebenen lassen sie sich auch unter „Karte und Ebenen“ einblenden.</p>
+        <p>Becks „Geologischer Wegweiser durch das Dresdner Elbthalgebiet“ (1897), Begers „Geologischer Führer durch die Lausitz“ (1914) und Credners „Geologischer Führer durch das sächsische Granulitgebirge“ (1880) stehen im Inhaltsverzeichnis als Routen; als Ebenen lassen sie sich auch unter „Karte und Ebenen“ einblenden.</p>
       </div>
       <div class="searchrow">
         <div class="search">
@@ -680,7 +698,7 @@ const baseFailed=new Set(), baseOk=new Set();
 function setBase(k){
   if (k!=='none' && (tilesBlocked || baseFailed.has(k))) k='none';
   state.base=k; store.set('geotope.base',k);
-  if (baseLayer){ baseLayer.off(); map.removeLayer(baseLayer); baseLayer=null; }
+  if (baseLayer){ map.removeLayer(baseLayer); baseLayer.off(); baseLayer=null; }   // erst entfernen, dann Ereignisse lösen; umgekehrt bleibt der alte Hintergrund an der Karte hängen und wirft Fehler beim Zoomen
   const b=BASES[k];
   if (b.url){
     const layer=L.tileLayer(b.url,b.o); baseLayer=layer;
@@ -836,6 +854,7 @@ function renderDetail(o){
     ${sec('Katalog', kv([['Geotop-Nr.',o.pos==='est'?'– (ergänzt, nicht im Kataster-Export)':`<span class="mono">${o.id}</span>`,o.pos!=='est'],['Erfasst durch',o.stufa],['Aktualisiert',fmtDate(o.ak)]]))}
     ${beckRefSection(o)}
     ${begerRefSection(o)}
+    ${crednerRefSection(o)}
     <section class="sec"><h3>Extern öffnen</h3><div class="links">
       ${o.url?`<a href="${esc(o.url)}" target="_blank" rel="noopener">LfULG-Steckbrief ↗</a>`:''}
       <a href="https://www.openstreetmap.org/?mlat=${o.lat.toFixed(5)}&mlon=${o.lon.toFixed(5)}#map=16/${o.lat.toFixed(5)}/${o.lon.toFixed(5)}" target="_blank" rel="noopener">OpenStreetMap ↗</a>
@@ -846,18 +865,18 @@ function renderDetail(o){
 }
 function select(id,{fly}){
   const o=byId.get(id); if(!o) return;
-  clearBeckSel(); clearBegerSel(); state.sel=id; renderDetail(o); $('#detail').hidden=false; drawSel();
+  clearBeckSel(); clearBegerSel(); clearCrednerSel(); state.sel=id; renderDetail(o); $('#detail').hidden=false; drawSel();
   for(const li of document.querySelectorAll('.item')) li.toggleAttribute('aria-current', +li.dataset.id===id);
   if(fly) map.flyTo([o.lat,o.lon],Math.max(map.getZoom(),13),{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:0.8});
   try{ history.replaceState(null,'','#g'+id); }catch(e){}
 }
 function closeDetail(){
-  $('#detail').hidden=true; state.sel=null; drawSel(); clearBeckSel(); clearBegerSel();
+  $('#detail').hidden=true; state.sel=null; drawSel(); clearBeckSel(); clearBegerSel(); clearCrednerSel();
   try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
   for(const li of document.querySelectorAll('.item[aria-current]')) li.removeAttribute('aria-current');
 }
 $('#back').addEventListener('click',closeDetail);
-$('#zoomto').addEventListener('click',()=>{ const o=state.beckSel!=null&&beck ? beck.byNr.get(state.beckSel) : state.begerSel!=null&&beger ? beger.byNr.get(state.begerSel) : byId.get(state.sel); if(o) map.flyTo([o.lat,o.lon],15,{duration:0.8}); });
+$('#zoomto').addEventListener('click',()=>{ const o=state.beckSel!=null&&beck ? beck.byNr.get(state.beckSel) : state.begerSel!=null&&beger ? beger.byNr.get(state.begerSel) : state.crednerSel!=null&&credner ? credner.byNr.get(state.crednerSel) : byId.get(state.sel); if(o) map.flyTo([o.lat,o.lon],15,{duration:0.8}); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('#detail').hidden && !document.querySelector('dialog[open]')) closeDetail(); });
 
 // ---------- Kartensteuerung: Hintergrund & Färbung ----------
@@ -874,8 +893,8 @@ function renderBaseCtl(){
     <label><input type="checkbox" id="gridT" ${state.grid?'checked':''}> TK25-Blattschnitt</label>
     <span class="lbl" style="margin:4px 0 0">Färben nach</span>
     <div class="seg"><button type="button" data-c="type" aria-pressed="${state.colorBy==='type'}">Geotoptyp</button><button type="button" data-c="region" aria-pressed="${state.colorBy==='region'}">Geol. Region</button></div>
-    <span class="lbl" style="margin:4px 0 0">Geologie (GK400)</span>
-    <div class="seg"><button type="button" data-g="" aria-pressed="${!state.geo}">Aus</button>${Object.entries(GEO_LAYERS).map(([k,g])=>`<button type="button" data-g="${k}" aria-pressed="${state.geo===k}" title="${esc(g.title)}">${esc(g.label)}</button>`).join('')}</div>
+    <span class="lbl" style="margin:4px 0 0">Geologie (GK400, GK50)</span>
+    <div class="seg"><button type="button" data-g="" style="grid-column:1/-1" aria-pressed="${!state.geo}">Aus</button>${Object.entries(GEO_LAYERS).map(([k,g])=>`<button type="button" data-g="${k}" aria-pressed="${state.geo===k}" title="${esc(g.title)}">${esc(g.label)}</button>`).join('')}</div>
     <label class="oprow" ${state.geo?'':'hidden'}>Deckkraft <input type="range" id="geoOp" min="0.2" max="0.95" step="0.05" value="${state.geoOp}"></label>
     <span class="lbl" style="margin:4px 0 0">Historische Führer</span>
     <label><input type="checkbox" id="beckT" ${state.beck?'checked':''}> Beck 1897 · Dresdner Elbtal <span class="hint">(194)</span></label>
@@ -884,8 +903,13 @@ function renderBaseCtl(){
     <label><input type="checkbox" id="begerT" ${state.beger?'checked':''}> Beger 1914 · Lausitz <span class="hint">(169)</span></label>
     ${state.beger&&begerStatus==='ok'?`<select id="begerTour" aria-label="Exkursion bei Beger"><option value="">alle 12 Exkursionen</option>${Object.entries(beger.touren).map(([k,t])=>`<option value="${k}" ${state.begerTour===k?'selected':''}>${GRN[k]} · ${esc(t)}</option>`).join('')}</select>`:''}
     ${begerStatus==='load'?'<div class="note">Begers Führer wird geladen …</div>':begerStatus==='err'?'<div class="note">Begers Daten konnten nicht geladen werden. Sie müssen im Ordner <span class="mono">beger/</span> neben der Karte liegen.</div>':''}
+    <label><input type="checkbox" id="crednerT" ${state.credner?'checked':''}> Credner 1880 · Granulitgebirge <span class="hint">(221)</span></label>
+    ${state.credner&&crednerStatus==='ok'?`<select id="crednerTour" aria-label="Exkursion bei Credner"><option value="">alle 6 Exkursionen</option>${Object.entries(credner.touren).map(([k,t])=>`<option value="${k}" ${state.crednerTour===k?'selected':''}>${CRN[k]} · ${esc(t)}</option>`).join('')}</select>
+    <label><input type="checkbox" id="crednerK" ${state.crednerKarte?'checked':''}> Credners Routenkärtchen <span class="hint">(1880)</span></label>`:''}
+    ${crednerStatus==='load'?'<div class="note">Credners Führer wird geladen …</div>':crednerStatus==='err'?'<div class="note">Credners Daten konnten nicht geladen werden. Sie müssen im Ordner <span class="mono">credner/</span> neben der Karte liegen.</div>':''}
     </div></details>`;
-  $('#baseDet').addEventListener('toggle',e=>{ baseOpen=e.target.open; });
+  $('#baseDet').addEventListener('toggle',e=>{ baseOpen=e.target.open; fitLegend(); });
+  if(typeof legendCtl!=='undefined') fitLegend();
 }
 baseCtl._d.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
@@ -896,6 +920,10 @@ baseCtl._d.addEventListener('click',e=>{
 baseCtl._d.addEventListener('change',e=>{ if(e.target.id==='gridT'){ state.grid=e.target.checked; drawGrid(); }
   if(e.target.id==='beckT') setBeck(e.target.checked);
   if(e.target.id==='begerT') setBeger(e.target.checked);
+  if(e.target.id==='crednerT') setCredner(e.target.checked);
+  if(e.target.id==='crednerK') setCrednerKarte(e.target.checked);
+  if(e.target.id==='crednerTour'){ state.crednerTour=e.target.value; drawCredner();
+    const v=credner.rows.filter(o=>!state.crednerTour||o.tour===+state.crednerTour); if(v.length) map.fitBounds(L.latLngBounds(v.map(o=>[o.lat,o.lon])),{padding:[30,30],maxZoom:14}); }
   if(e.target.id==='begerTour'){ state.begerTour=e.target.value; drawBeger();
     const v=beger.rows.filter(o=>!state.begerTour||o.tour===+state.begerTour); if(v.length) map.fitBounds(L.latLngBounds(v.map(o=>[o.lat,o.lon])),{padding:[30,30],maxZoom:14}); }
   if(e.target.id==='beckTour'){ state.beckTour=e.target.value; drawBeck();
@@ -906,6 +934,16 @@ baseCtl._d.addEventListener('input',e=>{ if(e.target.id==='geoOp'){ state.geoOp=
 const LegendCtl=L.Control.extend({options:{position:'bottomright'},onAdd(){ const d=L.DomUtil.create('div','mapbox legend'); L.DomEvent.disableClickPropagation(d); this._d=d; return d; }});
 const legendCtl=new LegendCtl().addTo(map);
 let lastVisible=D;
+// Reicht die Höhe nicht für Ebenen-Menü und Legende, klappt die Legende von selbst zu. Ein Klick auf „Legende“ hat Vorrang.
+let legendAuto=true, legendOpen=true;
+function fitLegend(){
+  const d=$('#legDet'); if(!d) return;
+  if(!legendAuto){ d.open=legendOpen; return; }
+  d.open=true;
+  const a=baseCtl._d.getBoundingClientRect(), b=legendCtl._d.getBoundingClientRect();
+  if(b.height && a.bottom+6>b.top) d.open=false;
+}
+window.addEventListener('resize',fitLegend);
 function renderLegend(visible){
   if(visible) lastVisible=visible;
   const v=lastVisible;
@@ -918,11 +956,14 @@ function renderLegend(visible){
     rows=TYPES.filter(t=>c.get(t.k)).map(t=>[t.label||t.k,t.c,c.get(t.k)]);
   }
   const nApprox=v.filter(o=>o.pos==='tk'||(o.pos==='est'&&!o.fix)).length;
-  legendCtl._d.innerHTML=`<div class="ttl">${state.colorBy==='region'?'Geologische Region':'Geotoptyp'}</div>`+
+  legendCtl._d.innerHTML=`<details id="legDet" open><summary>Legende</summary><div class="ttl">${state.colorBy==='region'?'Geologische Region':'Geotoptyp'}</div>`+
     rows.map(([l,cv,n])=>`<div class="row"><span class="sw" style="--c:var(${cv})"></span>${esc(l)}<span class="n">${n}</span></div>`).join('')+
     (nApprox?`<div class="row"><span class="sw ring"></span>Lage ungefähr<span class="n">${nApprox}</span></div>`:'')+
     (state.beck&&beck?`<div class="ttl" style="margin-top:8px">Beck 1897</div><div class="row"><span class="sw bk"></span>Lage aus Geotopkataster<span class="n">${beck.rows.filter(o=>!o.approx).length}</span></div><div class="row"><span class="sw bk approx"></span>Lage geschätzt<span class="n">${beck.rows.filter(o=>o.approx).length}</span></div>`:'')+
-    (state.beger&&beger?`<div class="ttl" style="margin-top:8px">Beger 1914</div><div class="row"><span class="sw bg"></span>Lage aus Geotopkataster<span class="n">${beger.rows.filter(o=>!o.approx).length}</span></div><div class="row"><span class="sw bg approx"></span>Lage geschätzt<span class="n">${beger.rows.filter(o=>o.approx).length}</span></div>`:'');
+    (state.beger&&beger?`<div class="ttl" style="margin-top:8px">Beger 1914</div><div class="row"><span class="sw bg"></span>Lage aus Geotopkataster<span class="n">${beger.rows.filter(o=>!o.approx).length}</span></div><div class="row"><span class="sw bg approx"></span>Lage geschätzt<span class="n">${beger.rows.filter(o=>o.approx).length}</span></div>`:'')+
+    (state.credner&&credner?`<div class="ttl" style="margin-top:8px">Credner 1880</div>`+[['LfULG-Geotop','Lage aus Geotopkataster'],['OpenStreetMap','Lage nach OpenStreetMap'],['geschätzt','Lage geschätzt']].map(([k,l])=>`<div class="row">${crednerSvg(k==='geschätzt')}${l}<span class="n">${credner.rows.filter(o=>o.lage===k).length}</span></div>`).join(''):'')+'</details>';
+  legendCtl._d.querySelector('summary').addEventListener('click',()=>{ legendAuto=false; legendOpen=!$('#legDet').open; });
+  fitLegend();
 }
 
 // ---------- Geologie (GK400, LfULG): drei Polygon-Layer zum Ein- und Ausblenden ----------
@@ -932,14 +973,51 @@ const GK=JSON.parse(document.getElementById('gk400units').textContent);
 const GEO_LAYERS={
   obfl:{label:'Oberfläche', title:'Geologie an der Oberfläche'},
   tt:{label:'Tertiär', title:'Verbreitung des Tertiärs (auch unter Bedeckung)'},
-  okz:{label:'ohne Känozoikum', title:'Prätertiärer Untergrund (Karte ohne Känozoikum)'}
+  okz:{label:'ohne Känozoikum', title:'Prätertiärer Untergrund (Karte ohne Känozoikum)'},
+  gk50:{label:'GK50', title:'1 : 50 000, Nord- und Mittelsachsen', raster:true}
 };
+// GK50 „Eiszeit“ des LfULG (Nord- und Mittelsachsen einschließlich Granulitgebirge). Zwei Ebenen übereinander:
+//   1. eigene Kacheln im Ordner geologie/gk50/ (Zoom 10–13, Gebiet von Credners Führer); sie liegen auf der
+//      eigenen Website und laden auch dann, wenn der Kartendienst einmal abgeschaltet wird;
+//   2. live vom Kartendienst des LfULG: überall außerhalb dieses Gebiets und ab Zoom 14 in voller Schärfe.
+const GK50_URL='https://luis.sachsen.de/arcgis/rest/services/geologie/gk50_eiszeit/MapServer';
+const GK50_BOUNDS=L.latLngBounds([50.8334,12.5687],[51.1840,13.2273]);
+const GK50_ATTR='GK50: <a href="https://www.geologie.sachsen.de" target="_blank" rel="noopener">LfULG</a>, <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a>';
+const EMPTY_IMG='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+const Gk50Live=L.TileLayer.extend({
+  getTileUrl(c){
+    const b=this._tileCoordsToBounds(c), P=L.CRS.EPSG3857, sw=P.project(b.getSouthWest()), ne=P.project(b.getNorthEast()), z=this._getZoomForUrl();
+    if(z<14 && GK50_BOUNDS.contains(b.getCenter())) return EMPTY_IMG;           // hier liegen die eigenen Kacheln
+    // Der Dienst zeichnet nur zwischen 1 : 250 000 und 1 : 25 000; über die dpi-Angabe bleibt jede Zoomstufe in diesem Bereich
+    const dpi=z<=10?40:z===11?80:z>=16?384:z===15?192:96;
+    return `${GK50_URL}/export?bbox=${sw.x},${sw.y},${ne.x},${ne.y}&bboxSR=3857&imageSR=3857&size=256,256&dpi=${dpi}&format=png32&transparent=true&f=image`;
+  }
+});
+function buildGk50(){
+  const o={pane:'gk50',maxZoom:18,errorTileUrl:EMPTY_IMG,attribution:GK50_ATTR};
+  return L.layerGroup([
+    L.tileLayer('geologie/gk50/{z}/{x}/{y}.webp',{...o,bounds:GK50_BOUNDS,minZoom:9,minNativeZoom:10,maxNativeZoom:13}),
+    new Gk50Live('',{...o,minZoom:10,maxNativeZoom:16})
+  ]);
+}
+// Punktabfrage beim LfULG: Name, Alter und Gesteine der Einheit(en) an einer Stelle
+async function gk50At(lat,lon){
+  const d=.01, u=`${GK50_URL}/identify?geometry=${lon},${lat}&geometryType=esriGeometryPoint&sr=4326&layers=all&tolerance=1&mapExtent=${lon-d},${lat-d},${lon+d},${lat+d}&imageDisplay=400,600,96&returnGeometry=false&f=json`;
+  const c=new AbortController(), t=setTimeout(()=>c.abort(),8000);
+  try{
+    const r=await fetch(u,{signal:c.signal}); if(!r.ok) throw new Error(r.status);
+    const j=await r.json(); if(j.error) throw new Error('Dienst');
+    const ok=v=>v&&v!=='Null'?String(v).trim():'';
+    return (j.results||[]).map(x=>{ const a=x.attributes||{}; return {name:ok(a.NAME)||ok(x.value), alter:ok(a.STRAT_TEXT), gestein:[a.PETVERB_1,a.PETVERB_2,a.PETVERB_3].map(ok).filter(Boolean).join(', ')}; });
+  } finally { clearTimeout(t); }
+}
 state.geo=''; state.geoOp=+(store.get('geotope.geoOp')||0.6);
 map.createPane('geology'); map.getPane('geology').style.zIndex=350;
+map.createPane('gk50'); map.getPane('gk50').style.zIndex=350; map.getPane('gk50').style.pointerEvents='none';   // Deckkraft gilt für die ganze Ebene
 map.getPane('geology').style.pointerEvents='none';   // Flächen fangen keine Klicks ab – Abfrage läuft über map.on('click')
 const geoRenderer=L.canvas({pane:'geology', padding:0.3});
 const geoData={}, geoLoading={}, geoLayers={};
-let geoStatus='', geoHit;
+let geoStatus='', geoHit, geoAsk;
 
 function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
 function loadGeo(k){
@@ -963,7 +1041,7 @@ function loadGeo(k){
   geoLoading[k].catch(()=>{ delete geoLoading[k]; });
   return geoLoading[k];
 }
-function styleGeo(){ const L_=geoLayers[state.geo]; if(!L_) return; L_.eachLayer(p=>p.setStyle({opacity:Math.min(1,state.geoOp+0.1),fillOpacity:state.geoOp})); }
+function styleGeo(){ map.getPane('gk50').style.opacity=state.geoOp; if(state.geo==='gk50') return; const L_=geoLayers[state.geo]; if(!L_) return; L_.eachLayer(p=>p.setStyle({opacity:Math.min(1,state.geoOp+0.1),fillOpacity:state.geoOp})); }
 function buildGeo(k){
   const g=L.layerGroup();
   for(const f of geoData[k]){ const u=GK.units[f.id]; if(!u) continue;
@@ -974,6 +1052,10 @@ async function setGeo(k){
   if(state.geo && geoLayers[state.geo]) map.removeLayer(geoLayers[state.geo]);
   state.geo=k; geoHit=undefined; renderBaseCtl();
   if(!k){ geoStatus=''; renderGeoUI(); return; }
+  if(GEO_LAYERS[k].raster){
+    if(!geoLayers[k]) geoLayers[k]=buildGk50();
+    styleGeo(); geoLayers[k].addTo(map); geoStatus='ok'; renderGeoUI(); return;
+  }
   geoStatus='load'; renderGeoUI();
   try{
     await loadGeo(k);
@@ -1005,10 +1087,18 @@ const geoLegCtl=new GeoLegCtl().addTo(map);
 let geoLegOpen=false;
 function renderGeoUI(){
   const info=geoInfoCtl._d, leg=geoLegCtl._d;
-  info.hidden=!state.geo; leg.hidden=!(state.geo && geoStatus==='ok');
+  info.hidden=!state.geo; leg.hidden=!(state.geo && geoStatus==='ok' && !GEO_LAYERS[state.geo].raster);
   if(!state.geo) return;
   const lay=GEO_LAYERS[state.geo];
   let body;
+  if(lay.raster){
+    if(geoHit===undefined) body='Tippe auf die Karte, um die Einheit an dieser Stelle beim LfULG abzufragen. Im Erzgebirge, im Vogtland und östlich von Frankenberg hat diese Karte Lücken.';
+    else if(geoHit==='load') body='Abfrage läuft …';
+    else if(geoHit==='fail') body='Der Kartendienst des LfULG antwortet gerade nicht. Die Kacheln im Granulitgebirge funktionieren trotzdem.';
+    else if(!geoHit.length) body='Hier ist keine Einheit kartiert.';
+    else body=geoHit.map(h=>`<b>${esc(h.name)}</b><small>${esc([h.alter,h.gestein].filter(Boolean).join(' · '))}</small>`).join('');
+    info.innerHTML=`<div class="ttl">GK50 · ${esc(lay.title)}</div><div class="gi">${body}</div>`; return;
+  }
   if(geoStatus==='load') body='Geologie wird geladen …';
   else if(geoStatus==='err') body='Die Geologie-Daten konnten nicht geladen werden. Sie müssen im Ordner <span class="mono">geologie/</span> neben der Karte liegen.';
   else if(geoHit===undefined) body='Tippe auf die Karte, um die Einheit an dieser Stelle abzufragen.';
@@ -1025,7 +1115,11 @@ function renderGeoUI(){
     groups.map(g=>`<div class="grp">${esc(GK.groups[g])}</div>`+byG.get(g).map(([id,u])=>`<div class="row"><span class="sq" style="background:${u[2]}"></span><span>${esc(u[0])}</span></div>`).join('')).join('')+`</details>`;
   leg.querySelector('details').addEventListener('toggle',e=>{ geoLegOpen=e.target.open; });
 }
-map.on('click',e=>{ if(!state.geo||geoStatus!=='ok') return; geoHit=geoAt(state.geo,e.latlng.lat,e.latlng.lng); renderGeoUI(); });
+map.on('click',async e=>{ if(!state.geo||geoStatus!=='ok') return;
+  if(GEO_LAYERS[state.geo].raster){
+    const q=geoAsk={}; geoHit='load'; renderGeoUI(); let h; try{ h=await gk50At(e.latlng.lat,e.latlng.lng); }catch(err){ h='fail'; }
+    if(q===geoAsk && state.geo==='gk50'){ geoHit=h; renderGeoUI(); } return; }
+  geoHit=geoAt(state.geo,e.latlng.lat,e.latlng.lng); renderGeoUI(); });
 renderGeoUI();
 
 // ---------- Ereignisse ----------
@@ -1127,7 +1221,7 @@ const BECK_TYPES={A:'Aufschluss / Steinbruch',B:'Bergbau / Bauwerk / Verkehr',S:
 // Becks „Sectionen“ der Geologischen Specialkarte sind die heutigen TK25-Blätter
 const SECTION={4846:'Meissen',4847:'Kötzschenbroda',4848:'Moritzburg-Klotzsche',4849:'Radeberg',4946:'Tanneberg',4947:'Wilsdruff-Potschappel',4948:'Dresden',4949:'Pillnitz',4950:'Stolpen',5047:'Tharandt',5048:'Kreischa-Hänichen',5049:'Pirna',5050:'Königstein',5051:'Sebnitz-Kirnitzschthal',5147:'Dippoldiswalde',5148:'Glashütte',5149:'Berggiesshübel',5150:'Rosenthal-Hoher Schneeberg',5151:'Grosser Winterberg-Tetschen'};
 const tkOf=(lat,lon)=>{ const r=Math.floor((56-(lat-DLAT))*10+1e-9), c=Math.floor((lon-DLON-5-50/60)*6)+1; return r*100+c; };
-// Aus der Übersicht (geotope/index.html) kommt ?fuehrer=beck bzw. ?fuehrer=beger: dann genau diesen Führer einblenden
+// Aus der Übersicht (geotope/index.html) kommt ?fuehrer=beck, ?fuehrer=beger oder ?fuehrer=credner: dann genau diesen Führer einblenden
 const FUEHRER_PARAM = new URLSearchParams(location.search).get('fuehrer');
 state.beck = FUEHRER_PARAM ? FUEHRER_PARAM==='beck' : store.get('geotope.beck')==='1'; state.beckTour=''; state.beckSel=null;
 let beck=null, beckLoading=null, beckStatus='';
@@ -1213,7 +1307,7 @@ function renderBeckDetail(o){
 }
 async function selectBeck(nr,{fly}){
   try{ await loadBeck(); }catch(e){ return; }
-  clearBegerSel();
+  clearBegerSel(); clearCrednerSel();
   if(!state.beck){ await setBeck(true); }
   const o=beck.byNr.get(nr); if(!o) return;
   // eine offene Geotop-Auswahl schließen, ohne die Detailansicht zu verstecken
@@ -1262,20 +1356,24 @@ function openBeckAbout(ret){
 function closeDlg(){ if(dlg.open) dlg.close(); else dlg.removeAttribute('open'); }
 dlg.addEventListener('close',()=>{ if(dlgReturn&&dlgReturn.focus) dlgReturn.focus({preventScroll:true}); });
 $('#beckdlg-x').addEventListener('click',closeDlg);
-dlgMode.addEventListener('click',()=>{ if(dlgGuide==='beger'){ gFull=!gFull; drawBegerText(); } else { dlgFull=!dlgFull; drawText(); } });
+dlgMode.addEventListener('click',()=>{ if(dlgGuide==='beger'){ gFull=!gFull; drawBegerText(); } else if(dlgGuide==='credner'){ cFull=!cFull; drawCrednerText(); } else { dlgFull=!dlgFull; drawText(); } });
 dlg.addEventListener('click',e=>{ if(e.target===dlg) closeDlg(); });
-// Knöpfe in beiden Steckbrief-Arten
+// Knöpfe in allen Steckbrief-Arten
 $('#dbody').addEventListener('click',e=>{
   const t=e.target.closest('button'); if(!t) return;
   if(t.dataset.bt) openBeckText(+t.dataset.bt,false,t);
   else if(t.dataset.bp) openBeckText(+t.dataset.bp,true,t);
   else if(t.dataset.bsel) selectBeck(+t.dataset.bsel,{fly:true});
-  else if(t.dataset.geo){ clearBeckSel(); select(+t.dataset.geo,{fly:true}); }
+  else if(t.dataset.geo){ clearBeckSel(); clearCrednerSel(); select(+t.dataset.geo,{fly:true}); }
   else if(t.id==='beckAbout') openBeckAbout(t);
   else if(t.dataset.gt) openBegerText(+t.dataset.gt,false,t);
   else if(t.dataset.gp) openBegerText(+t.dataset.gp,true,t);
   else if(t.dataset.gsel) selectBeger(+t.dataset.gsel,{fly:true});
   else if(t.id==='begerAbout') openBegerAbout(t);
+  else if(t.dataset.ct) openCrednerText(+t.dataset.ct,false,t);
+  else if(t.dataset.cp) openCrednerText(+t.dataset.cp,true,t);
+  else if(t.dataset.csel) selectCredner(+t.dataset.csel,{fly:true});
+  else if(t.id==='crednerAbout') openCrednerAbout(t);
 });
 // Abschnitt im Geotop-Steckbrief: was Beck 1897 hier beschrieben hat
 function beckRefSection(o){
@@ -1379,7 +1477,7 @@ async function selectBeger(nr,{fly}){
   if(!state.beger){ await setBeger(true); }
   const o=beger.byNr.get(nr); if(!o) return;
   // eine offene Geotop- oder Beck-Auswahl schließen, ohne die Detailansicht zu verstecken
-  state.sel=null; drawSel(); clearBeckSel();
+  state.sel=null; drawSel(); clearBeckSel(); clearCrednerSel();
   for(const li of document.querySelectorAll('.item[aria-current]')) li.removeAttribute('aria-current');
   state.begerSel=nr; drawBeger(); renderBegerDetail(o); $('#detail').hidden=false;
   if(fly) map.flyTo([o.lat,o.lon],Math.max(map.getZoom(),13),{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:0.8});
@@ -1425,16 +1523,188 @@ function begerRefSection(o){
   return `<section class="sec"><h3>Historisch · Beger 1914</h3>${r.map(([nr,t,tour,von,bis])=>`<div class="beckref"><span>Exkursion ${GRN[tour]} · S. ${von===bis?von:von+'–'+bis}<br><i>${esc(t)}</i></span><span class="links"><button class="btn" type="button" data-gt="${nr}">Text lesen</button><button class="btn" type="button" data-gsel="${nr}">Steckbrief</button></span></div>`).join('')}</section>`;
 }
 
-const SB_TOURMETA = {"beck": {"1": {"kurz": "Plauenscher Grund", "titel": "Von Dresden-Altstadt durch den Plauenschen Grund bis Potschappel und über Coschütz und Zschertnitz zurück", "n": 26, "p": [1, 18]}, "2": {"kurz": "Poisental – Goldene Höhe", "titel": "Von Potschappel nach Niederhäßlich und durch das Poisental zur Goldenen Höhe", "n": 16, "p": [19, 28]}, "3": {"kurz": "Zschonergrund", "titel": "Von Kemnitz durch den Zschonergrund über Podemus und Prabschütz nach Cossebaude und Niederwartha", "n": 15, "p": [29, 38]}, "4": {"kurz": "Meißen – Knorre – Zehren", "titel": "Von Meißen-Cölln zum Riesenstein und über die Knorre nach Zehren, am Gegenufer zurück nach Meißen", "n": 12, "p": [40, 45]}, "5": {"kurz": "Triebischtal", "titel": "Von Meißen das Triebischtal aufwärts bis Miltitz", "n": 10, "p": [46, 51]}, "6": {"kurz": "Weinböhla", "titel": "Von Kötzschenbroda über Neucoswig zu den Plänerbrüchen von Weinböhla", "n": 11, "p": [52, 58]}, "7": {"kurz": "Dresdner Heide", "titel": "In die Dresdner Heide", "n": 10, "p": [59, 67]}, "8": {"kurz": "Kreischa – Maxen", "titel": "Von Niedersedlitz über Kreischa und Maxen nach Häselich an der Müglitztalbahn", "n": 15, "p": [70, 82]}, "9": {"kurz": "Müglitztal", "titel": "Von Häselich das Müglitztal hinab bis Mügeln", "n": 12, "p": [84, 93]}, "10": {"kurz": "Pirna – Zeichen", "titel": "Von Pirna über Dohma, Rottwerndorf, Neundorf und Krietzschwitz nach Vogelgesang und Zeichen", "n": 18, "p": [94, 104]}, "11": {"kurz": "Berggießhübel – Bahretal", "titel": "Von Pirna mit der Bahn nach Berggießhübel, über Gottleuba und Göppersdorf durch das Bahretal zurück", "n": 14, "p": [107, 122]}, "12": {"kurz": "Seidewitztal", "titel": "Von Liebstadt das Seidewitztal hinab nach Pirna", "n": 10, "p": [123, 134]}, "13": {"kurz": "Gottleuba – Tetschen", "titel": "Von Gottleuba über Tyssa (Tisá) nach Tetschen (Děčín)", "n": 14, "p": [135, 146]}, "14": {"kurz": "Tetschen – Herrnskretschen", "titel": "Von Tetschen (Děčín) am rechten Elbufer abwärts bis Herrnskretschen (Hřensko)", "n": 11, "p": [148, 155]}}, "beger": {"1": {"kurz": "Weißig – Pillnitz", "titel": "Weißig – Rossendorf – Dittersbach – Klein-Graupe – Pillnitz", "n": 16, "p": [148, 157]}, "2": {"kurz": "Pulsnitz – Schwepnitz", "titel": "Pulsnitz – Oberlichtenau – Keulenberg – Reichenau – Königsbrück – Schwepnitz", "n": 15, "p": [158, 174]}, "3": {"kurz": "Schwepnitz – Kamenz", "titel": "Schwepnitz – Gottschdorf – Schönbach – Cunnersdorf – Butterberg – Kamenz", "n": 12, "p": [174, 188]}, "4": {"kurz": "Kamenz – Elstra", "titel": "Kamenz – Deutschbaselitzer Teich – Jesauer Steinbrüche – Wiesa – Thonberg – Prietitz – Elstra", "n": 17, "p": [188, 202]}, "5": {"kurz": "um Elstra", "titel": "Elstra – Möhrsdorf – Hubenberg – Schwedenstein – Hirschberg – Hochstein – Steinberg – Elstra", "n": 15, "p": [202, 215]}, "6": {"kurz": "Elstra – Demitz", "titel": "Elstra – Gödlau – Galgenberg – Burkauer Berg – Butterberg – Demitz (Klosterberg)", "n": 10, "p": [216, 228]}, "7": {"kurz": "Goldbach – Neustadt", "titel": "Goldbacher Quetschzone – Großharthau – Wesenitztal – Stolpen – Großens Berg – Langenwolmsdorf – Polenz – Karnberg – Neustadt", "n": 14, "p": [228, 245]}, "8": {"kurz": "Beiersdorf – Löbau", "titel": "Beiersdorf – Bieleboh – Cunewalde – Czorneboh – Hochstein – Bubenik – Löbau", "n": 11, "p": [245, 254]}, "9": {"kurz": "Reichenbach – Königshain", "titel": "Reichenbach – Biesig – Hilbersdorf – Königshain", "n": 9, "p": [254, 259]}, "10": {"kurz": "Görlitz – Niesky, Neißetal", "titel": "Ebersbach bei Görlitz – Kunnersdorf – Kodersdorf – Groß Radisch – Horscha – Sproitz – Niesky, dazu das Neißetal von St. Marienthal bis Rohnau", "n": 26, "p": [262, 283]}, "11": {"kurz": "Zittauer Gebirge", "titel": "Zittau – Töpfer – Oybin – Jonsdorf – Mühlsteinbrüche – Lausche – Kohlhau – Warnsdorf (Varnsdorf)", "n": 15, "p": [284, 293]}, "12": {"kurz": "Großschönau – Warnsdorf", "titel": "Großschönau – Lindeberg – Schwarzer Stein – Weißer Stein – Warnsdorfer Spitzberg – Seifhennersdorf – [Rumburg – Waldecke]", "n": 9, "p": [297, 300]}}};
+// ---------- Historische Führer: Credner 1880 (Granulitgebirge) ----------
+// Hermann Credners „Geologischer Führer durch das sächsische Granulitgebirge“ von 1880 als dritte zuschaltbare
+// Ebene, gebaut wie Beck und Beger. credner/credner1880.json enthält 221 Lokalitäten und die Seiten 1–117 des
+// Führers. Weil Credner fortlaufend erzählt, gehört zu jeder Stelle der Text bis zur nächsten Stelle; gespeichert
+// sind nur Anfang und Ende (von/ab … bis/zu = Seite und Zeichen), der Text selbst steht in „seiten“.
+// CREDNER_REF verknüpft Geotope mit Credners Einträgen schon vorab. Symbol: Dreieck.
+const CREDNER_REF={"438":[[9,"Burgstall: Quarzporphyrgang mit Vitrophyr",1,5,5]],"731":[[11,"Garbenschiefer-Felsabsturz an der Muldeschlinge",1,6,6]],"437":[[18,"Großer Steinbruch hinter der Restauration",1,10,10]],"436":[[36,"Höllmühle: Flasergabbro, Amphibolschiefer, Biotitgneis",2,19,20]],"9002":[[53,"Schlosspark Wolkenburg: Granitgneis mit schiefrigem Gneis",2,27,27]],"735":[[55,"Eisenbahneinschnitt: gefalteter Granulit und Turmalingranit mit Rubellit",2,28,29]],"66":[[74,"Verfallene Brüche in Porphyrittuff und vulkanischem Schutt",3,36,37]],"433":[[85,"Steinbruch bei der Herrenmühle: Granitgneis im Gneisglimmerschiefer",3,41,42]],"980":[[102,"Tiefer Eisenbahneinschnitt Limmritz: Glimmerschiefer mit Muskovitgneislinsen",4,52,52]],"9003":[[121,"Granitgang am Schlossfelsen Kriebstein",4,64,64]],"194":[[126,"Mittweidaer Granitgang im Zschopautal",4,65,66]],"193":[[130,"Galgenberg: Haufwerk von Cordieritfels-Blöcken",4,67,67]],"950":[[135,"Grube Alte Hoffnung bei Schönborn",4,69,69]],"736":[[137,"Steinbruch bei der Grumbacher Fähre: Granulit, Amphibolschiefer und Gabbro",4,70,70]],"204":[[146,"Ratsbruch im Zeisigwald: Porphyrtuff",5,75,76]],"206":[[148,"Brüche hinter der Engelshalde und an der Kreuzbuche: verkieselter Tuff",5,77,77]],"203":[[156,"Formsandgruben bei Borna mit Kulmpflanzen",5,80,80]],"210":[[159,"Steinbrüche nördlich Draisdorf: Amphibolit mit Phyllit und Kieselschiefer",5,81,82]],"209":[[160,"Verlassener Kalkbruch bei Draisdorf",5,82,83]],"9001":[[163,"Gneisglimmerschiefer-Klippen mit Amphibolschiefer",5,84,84]],"983":[[168,"Steinbruch vor Markersdorf: Andalusit- und Cyanitgranulit",5,86,87]],"404":[[170,"Strudellöcher im Chemnitzbett",5,88,88]],"405":[[172,"Wäldchen mit grotesken Gneisblöcken",5,88,88]],"982":[[175,"Granitbruch und zonarer Granitgang, Anbruch im Granulit",5,90,90]],"63":[[182,"Troischaufelsen",6,95,97]],"67":[[186,"Nossener Chaussee: Felswände im Flasergabbro",6,98,99]],"191":[[200,"Steinbruch im Rubinberg",6,106,106]],"190":[[203,"Felsanschnitt an der Straße nach Böhrigen: plattiger Serpentin",6,107,107]],"979":[[208,"Große Granitsteinbrüche im Striegistal",6,110,111]],"733":[[211,"Kalkofen und Kalkbruch",6,111,112]]};
+const CRN=['','I','II','III','IV','V','VI'];
+const CREDNER_TYPES={A:'Aufschluss / Steinbruch',B:'Bergbau / Bahnanschnitt / Bauwerk',S:'Aussichtspunkt',G:'Geomorphologie / Glazialform'};
+// Credners „Sectionen“ der Geologischen Specialkarte sind die heutigen TK25-Blätter; Nummern und Namen nach seinem Kärtchen
+const CSECTION={4841:'43 Lausigk',4842:'44 Colditz',4843:'45 Leisnig',4844:'46 Döbeln',4845:'47 Lommatzsch',4941:'59 Frohburg',4942:'60 Rochlitz',4943:'61 Geringswalde',4944:'62 Waldheim',4945:'63 Rosswein',5041:'75 Langenleuba',5042:'76 Penig',5043:'77 Mittweida',5044:'78 Frankenberg',5045:'79 Langhennersdorf',5141:'94 Glauchau',5142:'95 Hohenstein',5143:'96 Chemnitz',5144:'97 Schellenberg',5145:'98 Brand'};
+state.credner = FUEHRER_PARAM ? FUEHRER_PARAM==='credner' : store.get('geotope.credner')==='1'; state.crednerTour=''; state.crednerSel=null; state.crednerKarte=false;
+let credner=null, crednerLoading=null, crednerStatus='';
+const crednerLayer=L.layerGroup(), crednerMarkers=new Map();
+map.createPane('credner'); map.getPane('credner').style.zIndex=622;
+
+function loadCredner(){
+  if(credner) return Promise.resolve(credner);
+  if(crednerLoading) return crednerLoading;
+  crednerLoading=(async()=>{
+    let raw;
+    try{ const r=await fetch('credner/credner1880.json'); if(!r.ok) throw new Error(r.status); raw=await r.json(); }
+    catch(e){ // lokal geöffnete Datei (file://): fetch ist gesperrt, ein Skript-Tag geht
+      await loadScript('credner/credner1880.js'); raw=window.CREDNER1880; if(!raw) throw new Error('keine Daten'); }
+    raw.byNr=new Map(raw.rows.map(o=>[o.nr,o]));
+    for(const o of raw.rows){ o.tk=tkOf(o.lat,o.lon); o.approx=o.lage==='geschätzt'; }
+    credner=raw; return raw;
+  })();
+  crednerLoading.catch(()=>{ crednerLoading=null; });
+  return crednerLoading;
+}
+const cPgs=o=>o.credner.von===o.credner.bis?'S. '+o.credner.von:'S. '+o.credner.von+'–'+o.credner.bis;
+// Credners Text zu einer Stelle, als Liste von Absätzen
+function crednerParas(o){
+  const c=o.credner; let t='';
+  for(let p=c.von;p<=c.bis;p++){
+    const s=credner.seiten[p]||'', part=s.slice(p===c.von?c.ab:0, p===c.bis?c.zu:undefined);
+    // Endet die Seite mit einem Satzende, beginnt die nächste meist einen neuen Absatz, sonst läuft der Satz weiter
+    t+=(t?(/[.!?:)]$/.test(t)?'\n\n':' '):'')+part;
+  }
+  t=t.trim(); return (t.charAt(0).toUpperCase()+t.slice(1)).split('\n\n').filter(Boolean);
+}
+const crednerSvg=(approx,sel)=>`<svg class="cr${approx?' approx':''}${sel?' sel':''}" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2 14 13H2Z"/></svg>`;
+function crednerIcon(o,sel){
+  // Liegt der Punkt auf einem Geotop, sitzt das Dreieck als Abzeichen unter dem Geotop-Punkt, der so klickbar bleibt
+  return L.divIcon({className:'',iconSize:[16,16],iconAnchor:o.geotop_id?[8,-3]:[8,9],html:crednerSvg(o.approx,sel)});
+}
+function buildCrednerMarkers(){
+  for(const o of credner.rows){
+    const m=L.marker([o.lat,o.lon],{pane:'credner',icon:crednerIcon(o,false),keyboard:false,riseOnHover:true});
+    m.bindTooltip(`${esc(o.heute.length>80?o.heute.slice(0,78)+'…':o.heute)}<small>Credner 1880 · Exkursion ${CRN[o.tour]} · ${esc(cPgs(o))}</small>`,{direction:'top',offset:[0,-6]});
+    m.on('click',()=>selectCredner(o.nr,{fly:false}));
+    crednerMarkers.set(o.nr,m);
+  }
+}
+function drawCredner(){
+  crednerLayer.clearLayers();
+  if(!state.credner||!credner){ map.removeLayer(crednerLayer); return; }
+  for(const o of credner.rows) if(!state.crednerTour || o.tour===+state.crednerTour){ const m=crednerMarkers.get(o.nr); m.setIcon(crednerIcon(o,o.nr===state.crednerSel)); crednerLayer.addLayer(m); }
+  crednerLayer.addTo(map);
+}
+async function setCredner(on){
+  state.credner=on; store.set('geotope.credner',on?'1':'0');
+  if(!on){ crednerStatus=''; setCrednerKarte(false); drawCredner(); renderBaseCtl(); renderLegend(); return; }
+  crednerStatus='load'; renderBaseCtl();
+  try{ await loadCredner(); if(!crednerMarkers.size) buildCrednerMarkers(); crednerStatus='ok'; }
+  catch(e){ crednerStatus='err'; }
+  drawCredner(); renderBaseCtl(); renderLegend();
+}
+// Credners „Sections-Eintheilung“ mit den rot eingetragenen Routen: freigestellt und an den Blatträndern der
+// heutigen TK25 (4841 bis 5145) eingepasst. Im Original etwa 1 : 500 000, deshalb nur zur Übersicht.
+let crednerKarte=null;
+map.createPane('crednerkarte'); map.getPane('crednerkarte').style.zIndex=380; map.getPane('crednerkarte').style.pointerEvents='none';
+function setCrednerKarte(on){
+  state.crednerKarte=on;
+  if(!on){ if(crednerKarte) map.removeLayer(crednerKarte); return; }
+  if(!crednerKarte) crednerKarte=L.imageOverlay('credner/routen1880.webp',[[50.8+DLAT,12.5+DLON],[51.2+DLAT,13+1/3+DLON]],{pane:'crednerkarte',opacity:.85,interactive:false,attribution:'Routenkärtchen: Credner 1880'});
+  crednerKarte.addTo(map);
+}
+
+// Steckbrief einer Credner-Lokalität (im selben Panel wie die Geotop-Steckbriefe)
+function renderCrednerDetail(o){
+  const ps=crednerParas(o), all=ps.join(' '), teaser=all.length>420?all.slice(0,410).replace(/\s\S*$/,'')+' …':all;
+  const tk=`<span class="mono">${o.tk}</span>${CSECTION[o.tk]?' · Section '+esc(CSECTION[o.tk]):''}`;
+  const geo=o.geotop_id && byId.get(+o.geotop_id);
+  const herkunft={'LfULG-Geotop':'Koordinaten aus dem LfULG-Geotopkataster','OpenStreetMap':'Koordinaten des Objekts in OpenStreetMap','geschätzt':'geschätzt aus Credners Wegbeschreibung, Ortsnamen und Flusslauf'}[o.lage];
+  $('#dbody').innerHTML=`
+    <div class="dtype" style="--c:var(--c-credner)"><span class="dot"></span>Credner 1880 · ${esc(CREDNER_TYPES[o.typ_kurz]||'')}</div>
+    <h2>${esc(o.heute)}</h2>
+    <p class="alt">bei Credner: ${esc(o.credner_1880)}</p>
+    <p class="place">Exkursion ${CRN[o.tour]} · ${esc(credner.touren[o.tour])}</p>
+    ${state.near?`<p class="distline">${fmtKm(distKm(state.near,o))} Luftlinie ${bearingWord(state.near,o)} von dir</p>`:''}
+    ${o.lfulg_url?`<a class="official" href="${esc(o.lfulg_url)}" target="_blank" rel="noopener"><div><b>Offizieller Steckbrief beim LfULG</b><span>geologie.sachsen.de · Fotos, Erläuterung und Anfahrt</span></div><i>↗</i></a>`:''}
+    ${o.approx?'<div class="notice">Die Lage ist aus Credners Wegbeschreibung geschätzt, Genauigkeit etwa ±300 m bis 1 km. Vor Ort prüfen.</div>':''}
+    <section class="sec"><h3>Bei Credner 1880 · ${esc(cPgs(o))}</h3>
+      <p class="prose beckq"><mark>${esc(teaser)}</mark></p>
+      <div class="links"><button class="btn primary" type="button" data-ct="${o.nr}">Text bei Credner lesen</button><button class="btn" type="button" data-cp="${o.nr}">Ganze Seite${o.credner.von===o.credner.bis?'':'n'}</button></div>
+    </section>
+    ${geo?`<section class="sec"><h3>Heute im Geotopkataster</h3><button class="btn" type="button" data-geo="${geo.id}">Geotop ${geo.id}: ${esc(geo.nm)} →</button></section>`:''}
+    ${sec('Heute', kv([['Zustand',o.zustand],['Geologie (heutige Begriffe)',o.geologie_heute],['Schutz',o.schutz?schutzLabel(o.schutz):null],
+      ...['obfl','okz'].filter(k=>geoData[k]).map(k=>{ const id=geoAt(k,o.lat,o.lon); return ['GK400 '+GEO_LAYERS[k].label, id==null?'–':unitLabel(id)]; })])+'<div id="crGk50"></div>')}
+    ${sec('Lage', kv([['TK25-Blatt',tk,true],['WGS84',`<span class="mono">${o.lat.toFixed(5)}° N, ${o.lon.toFixed(5)}° E</span>`,true],['Herkunft',herkunft]]))}
+    ${sec('Quelle', `<p class="prose">${esc(credner.quelle)}. Text per Texterkennung erfasst, Rechtschreibung des Originals.</p><button class="btn" type="button" id="crednerAbout">Begriffe 1880 → heute</button>`)}
+    <section class="sec"><h3>Extern öffnen</h3><div class="links">
+      <a href="https://www.openstreetmap.org/?mlat=${o.lat.toFixed(5)}&mlon=${o.lon.toFixed(5)}#map=16/${o.lat.toFixed(5)}/${o.lon.toFixed(5)}" target="_blank" rel="noopener">OpenStreetMap ↗</a>
+      <a href="https://opentopomap.org/#marker=15/${o.lat.toFixed(5)}/${o.lon.toFixed(5)}" target="_blank" rel="noopener">OpenTopoMap ↗</a>
+      <a href="https://maps.apple.com/?ll=${o.lat.toFixed(6)},${o.lon.toFixed(6)}&q=${encodeURIComponent(o.heute.split(/[,(]/)[0])}&z=16" target="_blank" rel="noopener">Apple Karten ↗</a>
+    </div></section>`;
+  $('#dbody').scrollTop=0;
+  // GK50 live nachtragen; antwortet der Dienst nicht, bleibt die Zeile einfach weg
+  gk50At(o.lat,o.lon).then(h=>{ const el=$('#crGk50'); if(!el||state.crednerSel!==o.nr||!h.length) return;
+    el.innerHTML=kv([[o.approx?'GK50 am geschätzten Punkt':'GK50 am Punkt', h.map(x=>[x.name,x.alter].filter(Boolean).join(' – ')).join('\n')]]); }).catch(()=>{});
+}
+async function selectCredner(nr,{fly}){
+  try{ await loadCredner(); }catch(e){ return; }
+  if(!state.credner){ await setCredner(true); }
+  const o=credner.byNr.get(nr); if(!o) return;
+  // eine offene Auswahl der anderen Ebenen schließen, ohne die Detailansicht zu verstecken
+  state.sel=null; drawSel(); clearBeckSel(); clearBegerSel();
+  for(const li of document.querySelectorAll('.item[aria-current]')) li.removeAttribute('aria-current');
+  state.crednerSel=nr; drawCredner(); renderCrednerDetail(o); $('#detail').hidden=false;
+  if(fly) map.flyTo([o.lat,o.lon],Math.max(map.getZoom(),13),{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:0.8});
+  try{ history.replaceState(null,'','#c'+nr); }catch(e){}
+}
+function clearCrednerSel(){ if(state.crednerSel!=null){ state.crednerSel=null; drawCredner(); } }
+
+// Pop-up mit Credners Originaltext (nutzt denselben Dialog wie Beck und Beger)
+let cNr=null, cFull=false;
+function drawCrednerText(){
+  const o=credner.byNr.get(cNr), c=o.credner;
+  dlgMode.hidden=false; $('#beckdlg-note').hidden=false;
+  if(!cFull){
+    dlgBody.innerHTML=crednerParas(o).map(t=>`<p>${esc(t)}</p>`).join('');
+    dlgMode.textContent=c.von===c.bis?'Ganze Seite '+c.von+' lesen':'Ganze Seiten '+c.von+'–'+c.bis+' lesen';
+    dlgBody.scrollTop=0;
+  } else {
+    let html='';
+    for(let p=c.von;p<=c.bis;p++){
+      const s=credner.seiten[p]||'', a=p===c.von?c.ab:0, z=p===c.bis?c.zu:s.length; let pos=0;
+      html+=`<span class="pgmark">Seite ${p}</span>`+s.split('\n\n').map(t=>{
+        const i=Math.min(t.length,Math.max(0,a-pos)), k=Math.min(t.length,Math.max(0,z-pos)); pos+=t.length+2;
+        return `<p>${esc(t.slice(0,i))}${k>i?'<mark>'+esc(t.slice(i,k))+'</mark>':''}${esc(t.slice(Math.max(i,k)))}</p>`; }).join('');
+    }
+    dlgBody.innerHTML=html; dlgMode.textContent='Nur den Abschnitt zeigen';
+    const mk=dlgBody.querySelector('mark'); dlgBody.scrollTop=mk?Math.max(0,mk.offsetTop-dlgBody.offsetTop-60):0;
+  }
+}
+async function openCrednerText(nr,full,ret){
+  try{ await loadCredner(); }catch(e){ return; }
+  const o=credner.byNr.get(nr); if(!o) return; cNr=nr; cFull=!!full; dlgGuide='credner';
+  $('#beckdlg-eb').textContent=`Credner 1880 · Exkursion ${CRN[o.tour]} · ${cPgs(o)}`;
+  $('#beckdlg-title').textContent=o.credner_1880;
+  $('#beckdlg-note').textContent='Text nach Credner 1880, per Texterkennung erfasst; Lesefehler sind möglich. Rechtschreibung des Originals.';
+  drawCrednerText(); showDlg(ret);
+}
+function openCrednerAbout(ret){
+  dlgGuide='credner'; dlgMode.hidden=true; $('#beckdlg-note').hidden=true;
+  $('#beckdlg-eb').textContent='Credner 1880 · Geologischer Führer durch das sächsische Granulitgebirge';
+  $('#beckdlg-title').textContent='Credners Begriffe, heute gelesen';
+  const n=k=>credner.rows.filter(o=>o.lage===k).length;
+  dlgBody.innerHTML=`<p>Credner sah im Granulit 1880 eine gefaltete, „archaeische“ Schichtenfolge und widersprach damit Naumann, der ihn für ein Eruptivgestein hielt. Nach heutigen Altersbestimmungen entstanden die Granulite erst vor etwa 340 Millionen Jahren bei hoher Temperatur und hohem Druck in der tiefen Kruste und stiegen dann rasch auf (<a href="https://doi.org/10.1007/PL00009939" target="_blank" rel="noopener">U-Pb-Alter</a>, <a href="https://doi.org/10.1111/jmg.12559" target="_blank" rel="noopener">Rötzler &amp; Timmerman</a>). Seine Beobachtungen an den einzelnen Aufschlüssen bleiben davon unberührt. 1906 deutete er das Massiv selbst neu, als Lakkolith.</p>
+    <table>${credner.glossar.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>
+    <p>${n('LfULG-Geotop')} der ${credner.rows.length} Lokalitäten sind einem Geotop im LfULG-Kataster zugeordnet und ${n('OpenStreetMap')} einem Objekt in OpenStreetMap (gefülltes Dreieck). ${n('geschätzt')} Lagen sind aus Credners Wegbeschreibung geschätzt (gestricheltes Dreieck) und nicht im Gelände geprüft. Auf heutigen Karten nicht gefunden: Selgegrund, Grünrodaer Mühle, Böhlbach, Vier Linden.</p>
+    <p>Kartengrundlage zum Vergleich: unter „Karte und Ebenen“ die GK50 des LfULG einschalten.</p>`;
+  dlgBody.scrollTop=0; showDlg(ret);
+}
+// Abschnitt im Geotop-Steckbrief: was Credner 1880 hier beschrieben hat
+function crednerRefSection(o){
+  const r=CREDNER_REF[o.id]; if(!r) return '';
+  return `<section class="sec"><h3>Historisch · Credner 1880</h3>${r.map(([nr,t,tour,von,bis])=>`<div class="beckref"><span>Exkursion ${CRN[tour]} · S. ${von===bis?von:von+'–'+bis}<br><i>${esc(t)}</i></span><span class="links"><button class="btn" type="button" data-ct="${nr}">Text lesen</button><button class="btn" type="button" data-csel="${nr}">Steckbrief</button></span></div>`).join('')}</section>`;
+}
+
+const SB_TOURMETA = {"beck": {"1": {"kurz": "Plauenscher Grund", "titel": "Von Dresden-Altstadt durch den Plauenschen Grund bis Potschappel und über Coschütz und Zschertnitz zurück", "n": 26, "p": [1, 18]}, "2": {"kurz": "Poisental – Goldene Höhe", "titel": "Von Potschappel nach Niederhäßlich und durch das Poisental zur Goldenen Höhe", "n": 16, "p": [19, 28]}, "3": {"kurz": "Zschonergrund", "titel": "Von Kemnitz durch den Zschonergrund über Podemus und Prabschütz nach Cossebaude und Niederwartha", "n": 15, "p": [29, 38]}, "4": {"kurz": "Meißen – Knorre – Zehren", "titel": "Von Meißen-Cölln zum Riesenstein und über die Knorre nach Zehren, am Gegenufer zurück nach Meißen", "n": 12, "p": [40, 45]}, "5": {"kurz": "Triebischtal", "titel": "Von Meißen das Triebischtal aufwärts bis Miltitz", "n": 10, "p": [46, 51]}, "6": {"kurz": "Weinböhla", "titel": "Von Kötzschenbroda über Neucoswig zu den Plänerbrüchen von Weinböhla", "n": 11, "p": [52, 58]}, "7": {"kurz": "Dresdner Heide", "titel": "In die Dresdner Heide", "n": 10, "p": [59, 67]}, "8": {"kurz": "Kreischa – Maxen", "titel": "Von Niedersedlitz über Kreischa und Maxen nach Häselich an der Müglitztalbahn", "n": 15, "p": [70, 82]}, "9": {"kurz": "Müglitztal", "titel": "Von Häselich das Müglitztal hinab bis Mügeln", "n": 12, "p": [84, 93]}, "10": {"kurz": "Pirna – Zeichen", "titel": "Von Pirna über Dohma, Rottwerndorf, Neundorf und Krietzschwitz nach Vogelgesang und Zeichen", "n": 18, "p": [94, 104]}, "11": {"kurz": "Berggießhübel – Bahretal", "titel": "Von Pirna mit der Bahn nach Berggießhübel, über Gottleuba und Göppersdorf durch das Bahretal zurück", "n": 14, "p": [107, 122]}, "12": {"kurz": "Seidewitztal", "titel": "Von Liebstadt das Seidewitztal hinab nach Pirna", "n": 10, "p": [123, 134]}, "13": {"kurz": "Gottleuba – Tetschen", "titel": "Von Gottleuba über Tyssa (Tisá) nach Tetschen (Děčín)", "n": 14, "p": [135, 146]}, "14": {"kurz": "Tetschen – Herrnskretschen", "titel": "Von Tetschen (Děčín) am rechten Elbufer abwärts bis Herrnskretschen (Hřensko)", "n": 11, "p": [148, 155]}}, "beger": {"1": {"kurz": "Weißig – Pillnitz", "titel": "Weißig – Rossendorf – Dittersbach – Klein-Graupe – Pillnitz", "n": 16, "p": [148, 157]}, "2": {"kurz": "Pulsnitz – Schwepnitz", "titel": "Pulsnitz – Oberlichtenau – Keulenberg – Reichenau – Königsbrück – Schwepnitz", "n": 15, "p": [158, 174]}, "3": {"kurz": "Schwepnitz – Kamenz", "titel": "Schwepnitz – Gottschdorf – Schönbach – Cunnersdorf – Butterberg – Kamenz", "n": 12, "p": [174, 188]}, "4": {"kurz": "Kamenz – Elstra", "titel": "Kamenz – Deutschbaselitzer Teich – Jesauer Steinbrüche – Wiesa – Thonberg – Prietitz – Elstra", "n": 17, "p": [188, 202]}, "5": {"kurz": "um Elstra", "titel": "Elstra – Möhrsdorf – Hubenberg – Schwedenstein – Hirschberg – Hochstein – Steinberg – Elstra", "n": 15, "p": [202, 215]}, "6": {"kurz": "Elstra – Demitz", "titel": "Elstra – Gödlau – Galgenberg – Burkauer Berg – Butterberg – Demitz (Klosterberg)", "n": 10, "p": [216, 228]}, "7": {"kurz": "Goldbach – Neustadt", "titel": "Goldbacher Quetschzone – Großharthau – Wesenitztal – Stolpen – Großens Berg – Langenwolmsdorf – Polenz – Karnberg – Neustadt", "n": 14, "p": [228, 245]}, "8": {"kurz": "Beiersdorf – Löbau", "titel": "Beiersdorf – Bieleboh – Cunewalde – Czorneboh – Hochstein – Bubenik – Löbau", "n": 11, "p": [245, 254]}, "9": {"kurz": "Reichenbach – Königshain", "titel": "Reichenbach – Biesig – Hilbersdorf – Königshain", "n": 9, "p": [254, 259]}, "10": {"kurz": "Görlitz – Niesky, Neißetal", "titel": "Ebersbach bei Görlitz – Kunnersdorf – Kodersdorf – Groß Radisch – Horscha – Sproitz – Niesky, dazu das Neißetal von St. Marienthal bis Rohnau", "n": 26, "p": [262, 283]}, "11": {"kurz": "Zittauer Gebirge", "titel": "Zittau – Töpfer – Oybin – Jonsdorf – Mühlsteinbrüche – Lausche – Kohlhau – Warnsdorf (Varnsdorf)", "n": 15, "p": [284, 293]}, "12": {"kurz": "Großschönau – Warnsdorf", "titel": "Großschönau – Lindeberg – Schwarzer Stein – Weißer Stein – Warnsdorfer Spitzberg – Seifhennersdorf – [Rumburg – Waldecke]", "n": 9, "p": [297, 300]}}, "credner": {"1": {"kurz": "Rochlitz – Rochlitzer Berg", "titel": "Von Rochlitz nach Wechselburg und dem Rochlitzer Berge", "n": 21, "p": [1, 12]}, "2": {"kurz": "Elsdorf – Waldenburg", "titel": "Von Elsdorf über Lunzenau, Rochsburg und Penig nach Waldenburg", "n": 42, "p": [13, 31]}, "3": {"kurz": "Leisnig – Colditz", "titel": "Von Leisnig über Hartha und Geringswalde nach Colditz", "n": 30, "p": [32, 46]}, "4": {"kurz": "Döbeln – Frankenberg", "titel": "Von Döbeln quer durch das Granulitgebirge über Waldheim und Mittweida nach Frankenberg", "n": 52, "p": [47, 74]}, "5": {"kurz": "Chemnitz – Mohsdorf", "titel": "Von Chemnitz aus über den Zeisigwald und Hilbersdorf, durch das Tal der Chemnitz über Auerswalde und Schweizerthal nach Mohsdorf oder Cossen", "n": 33, "p": [75, 91]}, "6": {"kurz": "Niederstriegis – Hainichen", "titel": "Von Nieder-Striegis über Roßwein, Böhrigen und Greifendorf nach Hainichen", "n": 43, "p": [92, 117]}}};
 // =====================================================================
 // Neue Seitenleiste der Geotopkarte Sachsen
 // Gleicher Aufbau wie in den Führern (Kopf mit Suche, Filter-Knopf und Reitern),
 // aber mit drei Arten von Gruppen im Inhaltsverzeichnis:
 //   – Geotope nach geologischer Region (Liste nach Naturraum gegliedert),
-//   – Becks Touren 1897 und Begers Exkursionen 1914 (nummerierte Route; die Daten
+//   – Becks Touren 1897, Begers Exkursionen 1914 und Credners Exkursionen 1880 (nummerierte Route; die Daten
 //     werden wie bisher erst beim Öffnen geladen).
 // Suche und Filter wirken auf die Geotope. Ersetzt werden renderList(), select() und
-// closeDetail(); alles Übrige der Karte (Beck-/Beger-Ebenen, Steckbriefe, Dialoge) bleibt.
+// closeDetail(); alles Übrige der Karte (Ebenen der historischen Führer, Steckbriefe, Dialoge) bleibt.
 // =====================================================================
 var SB = null;
 function renderList(){ if(SB) SB.refresh(); }
@@ -1450,7 +1720,7 @@ SB = (function(){
   const RV = ['--r1','--r2','--r3','--r4','--r5','--r6','--r7','--r9','--r10'];
 
   // ---------- Gruppen ----------
-  // Schlüssel: 'r:Region' (Geotope), 'b:Tour' (Beck), 'g:Tour' (Beger)
+  // Schlüssel: 'r:Region' (Geotope), 'b:Tour' (Beck), 'g:Tour' (Beger), 'c:Tour' (Credner)
   const OTHER='sonstige';
   const regOf = o => REGIONS.includes(o.gr) ? o.gr : OTHER;
   const GEO = new Map();
@@ -1460,23 +1730,31 @@ SB = (function(){
   const SECTIONS = [
     {name:'Geotope nach geologischer Region', ks:[...REGIONS.map(r=>'r:'+r), 'r:'+OTHER].filter(k=>GEO.has(k))},
     {name:'Becks Wegweiser durch das Dresdner Elbtal · 1897', ks:Object.keys(TOUR.beck).map(t=>'b:'+t)},
-    {name:'Begers Führer durch die Lausitz · 1914', ks:Object.keys(TOUR.beger).map(t=>'g:'+t)}
+    {name:'Begers Führer durch die Lausitz · 1914', ks:Object.keys(TOUR.beger).map(t=>'g:'+t)},
+    {name:'Credners Führer durch das Granulitgebirge · 1880', ks:Object.keys(TOUR.credner).map(t=>'c:'+t)}
   ];
   const KEYS = SECTIONS.flatMap(s=>s.ks);
-  const kind = k => k[0]==='r' ? 'geo' : k[0]==='b' ? 'beck' : 'beger';
+  const kind = k => ({r:'geo',b:'beck',g:'beger',c:'credner'})[k[0]];
+  // Was die drei historischen Führer unterscheidet, steht nur hier; alles andere läuft für sie gleich.
+  // key = Kürzel in Adresse und Liste (#b12, #bg12, #c12)
+  const GUIDES = {
+    beck:   {key:'b',  cv:'--c-beck',    lab:'Tour ',      rn:BRN, jahr:1897, src:()=>beck,    selNr:()=>state.beckSel,    on:()=>state.beck,    set:setBeck,    pick:selectBeck,    about:openBeckAbout},
+    beger:  {key:'bg', cv:'--c-beger',   lab:'Exkursion ', rn:GRN, jahr:1914, src:()=>beger,   selNr:()=>state.begerSel,   on:()=>state.beger,   set:setBeger,   pick:selectBeger,   about:openBegerAbout},
+    credner:{key:'c',  cv:'--c-credner', lab:'Exkursion ', rn:CRN, jahr:1880, src:()=>credner, selNr:()=>state.crednerSel, on:()=>state.credner, set:setCredner, pick:selectCredner, about:openCrednerAbout}
+  };
   function G(k){
     const v=k.slice(2);
     if(kind(k)==='geo'){ const i=REGIONS.indexOf(v); return {nr:String(GEO.get(k).length), kurz:v==='sonstige'?'ohne Regionsangabe':v, titel:'', cv:i>=0?regionVar(v):'--c-none', lab:v==='sonstige'?'ohne Region':v, route:false, nums:false, badge:true}; }
-    const T=TOUR[kind(k)][v], rn=kind(k)==='beck'?BRN[+v]:GRN[+v];
-    return {nr:rn, kurz:T.kurz, titel:T.titel, cv:kind(k)==='beck'?'--c-beck':'--c-beger', lab:(kind(k)==='beck'?'Tour ':'Exkursion ')+rn, route:true, nums:true, pages:'S. '+T.p[0]+'–'+T.p[1], n:T.n};
+    const T=TOUR[kind(k)][v], gd=GUIDES[kind(k)], rn=gd.rn[+v];
+    return {nr:rn, kurz:T.kurz, titel:T.titel, cv:gd.cv, lab:gd.lab+rn, route:true, nums:true, pages:'S. '+T.p[0]+'–'+T.p[1], n:T.n};
   }
-  // Stellen einer Gruppe; Beck und Beger erst nach dem Laden
+  // Stellen einer Gruppe; die historischen Führer erst nach dem Laden
   function items(k){
     if(kind(k)==='geo') return GEO.get(k);
-    const src=kind(k)==='beck'?beck:beger; if(!src) return null;
+    const src=GUIDES[kind(k)].src(); if(!src) return null;
     return src.rows.filter(o=>o.tour===+k.slice(2)).sort((a,b)=>a.nr-b.nr);
   }
-  const keyOf = (k,o) => kind(k)==='geo' ? 'g'+o.id : (kind(k)==='beck'?'b':'bg')+o.nr;
+  const keyOf = (k,o) => kind(k)==='geo' ? 'g'+o.id : GUIDES[kind(k)].key+o.nr;
   const llOf = o => [o.lat,o.lon];
   const nameOf = o => o.nm || o.heute;
 
@@ -1515,12 +1793,13 @@ SB = (function(){
     if(fk && !(kind(fk)==='geo' && regOf(o)===fk.slice(2))) return {...s, fillOpacity:(s.fillOpacity||0.9)*0.25, opacity:0.3};
     return s;
   }
-  // Beck- und Beger-Rauten bzw. -Quadrate ausblenden, solange deren Gruppe als nummerierte Route offen ist
+  // Zeichen der historischen Führer ausblenden, solange deren Gruppe als nummerierte Route offen ist
   function tourLayers(){
     const k=P.tab==='toc'?P.open:null;
-    const bt = k&&kind(k)==='beck' ? '-1' : '', gt = k&&kind(k)==='beger' ? '-1' : '';
+    const bt = k&&kind(k)==='beck' ? '-1' : '', gt = k&&kind(k)==='beger' ? '-1' : '', ct = k&&kind(k)==='credner' ? '-1' : '';
     if(state.beckTour!==bt){ state.beckTour=bt; drawBeck(); }
     if(state.begerTour!==gt){ state.begerTour=gt; drawBeger(); }
+    if(state.crednerTour!==ct){ state.crednerTour=ct; drawCredner(); }
   }
   function drawPoints(){
     pointLayer.clearLayers(); numLayer.clearLayers(); numM.clear();
@@ -1530,7 +1809,7 @@ SB = (function(){
     const k=P.tab==='toc'?P.open:null; if(!k || kind(k)==='geo') return;
     const arr=items(k); if(!arr) return;
     lines.push(L.polyline(arr.map(llOf),{renderer,color:css('--fg'),weight:2,opacity:.55,dashArray:'5 6',interactive:false}).addTo(map));
-    const selNr = kind(k)==='beck' ? state.beckSel : state.begerSel;
+    const selNr = GUIDES[kind(k)].selNr();
     arr.forEach((o,i)=>{
       const cls=[o.approx?'approx':'', selNr===o.nr?'sel':''].join(' ').trim();
       const mk=L.marker(llOf(o),{pane:'sbnum',keyboard:false,zIndexOffset:selNr===o.nr?1000:i,
@@ -1573,7 +1852,7 @@ SB = (function(){
   const tagGeo = o => o.url?'<span class="tag" title="Offizieller Steckbrief auf geologie.sachsen.de">LfULG</span>':'';
   function tocView(){
     const on=filtersOn();
-    let h=`<p class="vhead pad">${on?`<b>${fmtN(vis.size)}</b> passende Geotope. Suche und Filter wirken auf die Geotope, nicht auf Beck und Beger.`:`<b>${fmtN(D.filter(o=>!o.del).length)}</b> Geotope in ${GEO.size} Regionen, dazu Becks 14 Touren und Begers 12 Exkursionen. Eine Gruppe anklicken, um ihre Stellen zu sehen.`}</p>`;
+    let h=`<p class="vhead pad">${on?`<b>${fmtN(vis.size)}</b> passende Geotope. Suche und Filter wirken auf die Geotope, nicht auf die historischen Führer.`:`<b>${fmtN(D.filter(o=>!o.del).length)}</b> Geotope in ${GEO.size} Regionen, dazu Becks 14 Touren, Begers 12 und Credners 6 Exkursionen. Eine Gruppe anklicken, um ihre Stellen zu sehen.`}</p>`;
     for(const s of SECTIONS){
       h+=`<h3 class="gh pad" id="sbsec-${s.ks[0][0]}">${esc(s.name)}</h3><ul class="exl">`;
       for(const k of s.ks){
@@ -1617,9 +1896,9 @@ SB = (function(){
       }
       h+='</ol>';
     } else {
-      const src=kind(k)==='beck'?'beck':'beger', selNr=kind(k)==='beck'?state.beckSel:state.begerSel;
+      const src=kind(k), selNr=GUIDES[src].selNr();
       h+=`<p class="exmeta">${arr.length} Stellen · ${g.pages}</p>
-        <div class="btnrow"><button class="btn" type="button" data-act="fit">Ganze Route zeigen</button><button class="btn" type="button" data-act="about">Begriffe ${src==='beck'?'1897':'1914'} → heute</button></div></div>
+        <div class="btnrow"><button class="btn" type="button" data-act="fit">Ganze Route zeigen</button><button class="btn" type="button" data-act="about">Begriffe ${GUIDES[src].jahr} → heute</button></div></div>
         <ol class="route" style="--rc:var(${g.cv})">`;
       arr.forEach((o,i)=>{
         h+=`<li class="stop" tabindex="0" data-key="${keyOf(k,o)}" ${o.nr===selNr?'aria-current="true"':''} style="--c:var(${g.cv})"><span class="num${o.approx?' approx':''}">${i+1}</span><div><div class="t">${esc(o.heute)}${o.geotop_id?'<span class="tag" title="Im Geotopkataster geführt">Geotop</span>':''}</div></div><span class="nr">S. ${o[src].von}</span></li>`;
@@ -1677,12 +1956,11 @@ SB = (function(){
     update(); $q('#scroller').scrollTop=0;
     if(isMobile() && sheet==='peek') setSheet('half');
     if(kind(k)!=='geo' && !items(k)){
-      try{ kind(k)==='beck' ? await setBeck(true) : await setBeger(true); }catch(e){ P.loading='err'; }
+      try{ await GUIDES[kind(k)].set(true); }catch(e){ P.loading='err'; }
       if(P.open!==k) return;
       if(!items(k)) P.loading='err';
       drawPoints(); renderView();
-    } else if(kind(k)==='beck' && !state.beck){ setBeck(true); }
-    else if(kind(k)==='beger' && !state.beger){ setBeger(true); }
+    } else if(kind(k)!=='geo' && !GUIDES[kind(k)].on()){ GUIDES[kind(k)].set(true); }
     fitArr(items(k));
   }
   function openToc(){
@@ -1693,10 +1971,10 @@ SB = (function(){
   }
 
   // ---------- Auswahl und Steckbrief ----------
-  // Geotop: wie bisher, nur mit Blättern; Beck/Beger: die vorhandenen Funktionen selectBeck/selectBeger
+  // Geotop: wie bisher, nur mit Blättern; historische Führer: deren eigene Funktionen (GUIDES.pick)
   function selectGeo(id,{fly}){
     const o=byId.get(id); if(!o) return;
-    clearBeckSel(); clearBegerSel(); state.sel=id;
+    clearBeckSel(); clearBegerSel(); clearCrednerSel(); state.sel=id;
     renderDetail(o); $q('#detail').hidden=false; drawSel();
     if(fly) flyTo(o);
     if(isMobile() && sheet==='peek') setSheet('half');
@@ -1706,13 +1984,14 @@ SB = (function(){
   function pick(k,o,fly){
     if(kind(k)==='geo') return selectGeo(o.id,{fly});
     P.ctx=k;
-    (kind(k)==='beck'?selectBeck(o.nr,{fly:false}):selectBeger(o.nr,{fly:false})).then(()=>{ if(fly) flyTo(o); syncNav(); });
+    GUIDES[kind(k)].pick(o.nr,{fly:false}).then(()=>{ if(fly) flyTo(o); syncNav(); });
     if(isMobile() && sheet==='peek') setSheet('half');
   }
   // Kopf des Steckbriefs passend zur gerade gezeigten Stelle (wird nach jedem neuen Steckbrief aufgerufen)
   function current(){
     if(state.beckSel!=null && beck){ const o=beck.byNr.get(state.beckSel); return o && {k:'b:'+o.tour, o}; }
     if(state.begerSel!=null && beger){ const o=beger.byNr.get(state.begerSel); return o && {k:'g:'+o.tour, o}; }
+    if(state.crednerSel!=null && credner){ const o=credner.byNr.get(state.crednerSel); return o && {k:'c:'+o.tour, o}; }
     if(state.sel!=null){ const o=byId.get(state.sel); if(!o) return null; const k=(P.open&&kind(P.open)==='geo'&&regOf(o)===P.open.slice(2))?P.open:'r:'+regOf(o); return {k,o}; }
     return null;
   }
@@ -1738,7 +2017,7 @@ SB = (function(){
   }
   function closeIt(){
     const c=current();
-    $q('#detail').hidden=true; state.sel=null; drawSel(); clearBeckSel(); clearBegerSel();
+    $q('#detail').hidden=true; state.sel=null; drawSel(); clearBeckSel(); clearBegerSel(); clearCrednerSel();
     try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
     for(const li of document.querySelectorAll('#view [aria-current]')) li.removeAttribute('aria-current');
     drawPoints();
@@ -1762,6 +2041,7 @@ SB = (function(){
   function itemFromKey(key){
     if(key[0]==='g' && key[1]!=='') { if(key.startsWith('bg')) return null; }
     if(key.startsWith('bg')) return beger && {k:'g:'+beger.byNr.get(+key.slice(2)).tour, o:beger.byNr.get(+key.slice(2))};
+    if(key[0]==='c') return credner && {k:'c:'+credner.byNr.get(+key.slice(1)).tour, o:credner.byNr.get(+key.slice(1))};
     if(key[0]==='b') return beck && {k:'b:'+beck.byNr.get(+key.slice(1)).tour, o:beck.byNr.get(+key.slice(1))};
     const o=byId.get(+key.slice(1)); return o && {k:'r:'+regOf(o), o};
   }
@@ -1774,7 +2054,7 @@ SB = (function(){
       else if(act==='fit') fitArr(items(P.open));
       else if(act==='grp') openGroup(a.dataset.k);
       else if(act==='more'){ P.shown+=200; renderView(); }
-      else if(act==='about'){ kind(P.open)==='beck' ? openBeckAbout(a) : openBegerAbout(a); }
+      else if(act==='about'){ GUIDES[kind(P.open)].about(a); }
       return;
     }
     const ex=e.target.closest('.exc'); if(ex){ openGroup(ex.dataset.k); return; }
@@ -1835,8 +2115,8 @@ SB = (function(){
   for(const s of ['#nearRow','#fView']){ const el=$q(s); if(el) (el.closest('label')||el).classList.add('sb-legacy'); }
   setSheet('half');
   if(isMobile() && !location.hash) setTimeout(()=>{ const pts=D.filter(o=>o.pos!=='tk').map(llOf); map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[24,70],paddingBottomRight:[24,sheetH+12]}); },0);
-  // Aufruf aus der Übersicht mit ?fuehrer=beck bzw. beger: im Inhaltsverzeichnis gleich zu diesem Führer springen
-  if(FUEHRER_PARAM==='beck'||FUEHRER_PARAM==='beger') setTimeout(()=>{ const h=$q('#sbsec-'+(FUEHRER_PARAM==='beck'?'b':'g')); if(h) h.scrollIntoView({block:'start'}); },50);
+  // Aufruf aus der Übersicht mit ?fuehrer=beck, beger oder credner: im Inhaltsverzeichnis gleich zu diesem Führer springen
+  if(({beck:'b',beger:'g',credner:'c'})[FUEHRER_PARAM]) setTimeout(()=>{ const h=$q('#sbsec-'+({beck:'b',beger:'g',credner:'c'})[FUEHRER_PARAM]); if(h) h.scrollIntoView({block:'start'}); },50);
   return { refresh, select:selectGeo, close:closeIt };
 })();
 
@@ -1856,6 +2136,9 @@ if(hb) selectBeck(+hb[1],{fly:true});
 if(state.beger) setBeger(true).then(()=>{ if(FUEHRER_PARAM==='beger' && beger) fitRows(beger.rows); });
 const hg=/^#bg(\d+)$/.exec(location.hash||'');
 if(hg) selectBeger(+hg[1],{fly:true});
+if(state.credner) setCredner(true).then(()=>{ if(FUEHRER_PARAM==='credner' && credner) fitRows(credner.rows); });
+const hc=/^#c(\d+)$/.exec(location.hash||'');
+if(hc) selectCredner(+hc[1],{fly:true});
 })();
 </script>
 
