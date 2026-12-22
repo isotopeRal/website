@@ -1,392 +1,263 @@
 # -*- coding: utf-8 -*-
 """
-Mini-Vorschau der Übersichtskarte als SVG-Bild
-==============================================
+Vorschaubilder der Führerkarte für die Seite „Unterwegs“
+========================================================
 
 Was das Skript macht
 --------------------
-Es zeichnet ein kleines, statisches Bild der Übersichtskarte
-(geotope/uebersicht/vorschau.svg): Ausschnitt der Erdkugel, Land, Grenzen,
-die farbigen Gebiete der Führer mit Namen und eine Zeile mit den Zahlen.
+Es zeichnet zwei Bilder: vorschau.svg (Querformat) und vorschau-schmal.svg
+(Hochformat fürs Handy). Zu sehen sind die Reliefkarte, die Gebiete der
+Führer in Wegrot, die gezeichneten Wahrzeichen und der Ammonit aus Gürichs
+Riesengebirgsführer von 1900.
 
-Das Bild wird auf der Startseite (Nicepage, HTML-Block) als Vorschau
-eingebunden und verlinkt auf die interaktive Karte. Weil gebiete.py dieses
-Skript am Ende aufruft und der GitHub-Workflow gebiete.py bei jedem Push
-ausführt, zeigt die Vorschau neue Führer von selbst – am HTML-Block in
-Nicepage muss dafür nichts geändert werden.
+gebiete.py ruft dieses Skript am Ende auf, und der GitHub-Workflow führt
+gebiete.py bei jedem Push aus. Neue Führer erscheinen also von selbst:
+  * Der Kartenausschnitt wird so gewählt, dass alle Gebiete hineinpassen.
+  * Jedes Wahrzeichen bekommt einen freien Platz neben seinem Gebiet. Ist
+    keiner mehr frei, fällt das Wahrzeichen weg und nur das rote Gebiet
+    bleibt – so wird die Karte auch mit vielen Führern nicht überladen.
+  * "wahrzeichen": false unter "ansicht" in fuehrer.json schaltet alle ab.
 
-Der Ausschnitt wird genauso bestimmt wie auf der Übersichtsseite: Die Kugel
-wird so gedreht, dass alle Gebiete möglichst mittig liegen, und so weit
-vergrößert, dass sie ins Bild passen. Liegen die Gebiete über die halbe Erde
-verteilt, wird die ganze Kugel gezeigt.
+Ein Bild in einem <img> darf keine anderen Dateien nachladen. Deshalb werden
+Relief, Ammonit und Zeichnungen direkt in die SVG-Datei hineingeschrieben.
 
 Aufruf von Hand (normalerweise nicht nötig):
     python geotope/uebersicht/vorschau.py
 
-Benötigt: Python 3.9+ und shapely.
+Benötigt: Python 3.9+ und Pillow.
 """
 
+import base64
+import io
 import json
 import math
+import re
 from pathlib import Path
 
-from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
-from shapely.ops import unary_union
+from PIL import Image
 
 ORDNER = Path(__file__).resolve().parent
-DATEN = ORDNER / "fuehrer.js"                    # von gebiete.py erzeugt
-WELT = ORDNER / "welt" / "laender-50m.js"        # Natural Earth 1:50 Mio.
-AUSGABE = ORDNER / "vorschau.svg"
+DATEN = ORDNER / "fuehrer.js"                       # von gebiete.py erzeugt
+AMMONIT = ORDNER / "bilder" / "riesengebirge.webp"
 
-# Bildgröße in Pixeln (Seitenverhältnis 16:9)
-BREITE, HOEHE = 640, 360
-RAND = 34                 # Abstand der Gebiete zum Bildrand
-MIN_SPAN = 7.0            # mindestens so viele Grad Umgebung (Halbmesser), auch bei nur einem Gebiet
-GLOBUS_AB = 75.0          # weiter verteilt als 75° von der Mitte → ganze Kugel
+ROT, ROT_RAND, HELL, MEER = "#e2675b", "#f0897e", "#ecebe5", "#22384c"
 
-# Farben wie auf der Übersichtsseite (helles Farbschema)
-FARBE = {
-    "hintergrund": "#eef0eb", "meer": "#dbe4e2", "land": "#f6f5ee", "kueste": "#aab2a3",
-    "grenze": "#c6ccc0", "netz": "#c3cbc0", "text": "#1c2320", "grau": "#5a645e", "halo": "#ffffff",
-}
-# Reihenfolge der Gebietsfarben wie in index.html (FARBEN = r1, r3, r2, …)
-GEBIETSFARBEN = ["#b0425e", "#c07a12", "#2f6fa8", "#5d8a2e", "#7b4ea0", "#1f8a85", "#a0522d", "#868c85"]
-FARBNAMEN = {"r1": "#b0425e", "r2": "#2f6fa8", "r3": "#c07a12", "r4": "#5d8a2e",
-             "r5": "#7b4ea0", "r6": "#a0522d", "r7": "#1f8a85", "r8": "#868c85"}
-# Ein Bild in einem <img> kann keine Webschriften laden – daher Systemschriften
-SCHRIFT = "'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif"
-RAD = math.pi / 180
-
-
-def js_laden(pfad: Path):
-    """Liest eine Datei der Form 'window.X = {...};' und gibt das Objekt zurück."""
-    text = pfad.read_text(encoding="utf-8")
-    return json.loads(text[text.index("=") + 1:].strip().rstrip(";"))
+# Die zwei Fassungen. "frei" ist die Fläche (links, oben, rechts, unten), in der
+# die Gebiete liegen sollen; daneben bleibt Platz für Ammonit und Schild.
+FASSUNGEN = [
+    {"datei": "vorschau.svg", "b": 1080, "h": 675, "frei": (350, 70, 985, 600), "icon": 104,
+     "ammonit": (-56, 150, 330), "neben": (842, 512, 220), "schild": (20, 575, 240, 100)},
+    {"datei": "vorschau-schmal.svg", "b": 600, "h": 720, "frei": (120, 70, 500, 560), "icon": 92,
+     "ammonit": (-78, 372, 230), "neben": (412, 576, 170), "schild": (10, 630, 240, 90)},
+]
 
 
 # --------------------------------------------------------------------------- #
-# Kugelgeometrie
+# Kartenprojektion (Lambert, dieselbe wie in werkstatt/grundkarte.py und index.html)
 # --------------------------------------------------------------------------- #
-def winkelabstand(a, b):
-    """Winkel zwischen zwei Punkten (lon, lat) auf der Kugel, in Radiant."""
-    l1, p1, l2, p2 = a[0] * RAD, a[1] * RAD, b[0] * RAD, b[1] * RAD
-    h = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin((l2 - l1) / 2) ** 2
-    return 2 * math.asin(min(1.0, math.sqrt(h)))
+def lambert(p):
+    """Liefert eine Funktion, die Länge/Breite in Karteneinheiten umrechnet."""
+    r = math.radians
+    n = math.log(math.cos(r(p["p1"])) / math.cos(r(p["p2"]))) / math.log(
+        math.tan(math.pi / 4 + r(p["p2"]) / 2) / math.tan(math.pi / 4 + r(p["p1"]) / 2))
+    f = math.cos(r(p["p1"])) * math.tan(math.pi / 4 + r(p["p1"]) / 2) ** n / n
+    rho0 = f / math.tan(math.pi / 4 + r(p["lat0"]) / 2) ** n
+    k = 6371 / p["km_je_einheit"]
+
+    def hin(lon, lat):
+        rho = f / math.tan(math.pi / 4 + r(lat) / 2) ** n
+        th = n * r(lon - p["lon0"])
+        return p["x0"] + k * rho * math.sin(th), p["y0"] - k * (rho0 - rho * math.cos(th))
+    return hin
 
 
-def kappen_mitte(punkte):
-    """
-    Mitte der kleinsten Kugelkappe, die alle Punkte enthält: grobe Suche im
-    5°-Raster, danach schrittweise feiner (wie capCenter() in index.html).
-    """
-    if len(punkte) == 1:
-        return punkte[0]
-    best, best_r = punkte[0], float("inf")
-
-    def pruefen(c):
-        nonlocal best, best_r
-        r = 0.0
-        for p in punkte:
-            r = max(r, winkelabstand(c, p))
-            if r >= best_r:
-                return
-        best, best_r = c, r
-
-    for la in range(-85, 90, 5):
-        for lo in range(-180, 180, 5):
-            pruefen((lo, la))
-    schritt = 2.5
-    while schritt > 0.02:
-        lo0, la0 = best
-        for i in range(-2, 3):
-            for j in range(-2, 3):
-                pruefen((lo0 + i * schritt, max(-89.9, min(89.9, la0 + j * schritt))))
-        schritt /= 2
-    return best
+def plattkarte(nk):
+    """Einfache Projektion für eine Nebenkarte; die Mitte liegt in der Bildmitte."""
+    k = 111.2 / nk["km_je_einheit"]
+    c = math.cos(math.radians(nk["lat0"]))
+    return lambda lon, lat: (nk["b"] / 2 + (lon - nk["lon0"]) * k * c, nk["h"] / 2 - (lat - nk["lat0"]) * k)
 
 
-class Ortho:
-    """
-    Orthografische Projektion: der Blick aus großer Entfernung auf die Kugel.
-    mitte = (lon, lat) des Bildmittelpunkts der Kugel, s = Kugelradius in Pixeln,
-    tx/ty = Lage des Kugelmittelpunkts im Bild.
-    """
-
-    def __init__(self, mitte, s=1.0, tx=0.0, ty=0.0):
-        self.l0, self.p0 = mitte[0] * RAD, mitte[1] * RAD
-        self.s, self.tx, self.ty = s, tx, ty
-
-    def roh(self, lon, lat):
-        """Einheitskoordinaten (x, y) und cos c (> 0: Punkt auf der sichtbaren Seite)."""
-        l, p = lon * RAD - self.l0, lat * RAD
-        x = math.cos(p) * math.sin(l)
-        y = math.cos(self.p0) * math.sin(p) - math.sin(self.p0) * math.cos(p) * math.cos(l)
-        cosc = math.sin(self.p0) * math.sin(p) + math.cos(self.p0) * math.cos(p) * math.cos(l)
-        return x, y, cosc
-
-    def bild(self, x, y):
-        return self.tx + self.s * x, self.ty - self.s * y
-
-    def __call__(self, lon, lat):
-        x, y, cosc = self.roh(lon, lat)
-        return self.bild(x, y), cosc > 0
+def ringe(karte, proj):
+    """Außenringe aller Teilflächen einer Karte in Bildkoordinaten."""
+    return [[proj(*pt) for pt in poly[0]] for poly in karte["gebiet"]["coordinates"]]
 
 
-def ansicht(punkte, zentren):
-    """Bestimmt Drehung und Maßstab so, dass alle Gebiete ins Bild passen."""
-    mitte = zentren[0] if len(zentren) == 1 else kappen_mitte(punkte)
-    max_winkel = max(winkelabstand(mitte, p) for p in punkte) / RAD
-    r_ganz = min(BREITE, HOEHE) / 2 - 10                     # Radius für die ganze Kugel
-    if max_winkel > GLOBUS_AB:
-        return Ortho(mitte, r_ganz, BREITE / 2, HOEHE / 2)
-    # Ausdehnung der Gebiete in Einheitskoordinaten
-    p = Ortho(mitte)
-    xy = [p.roh(*q)[:2] for q in punkte]
-    x0, x1 = min(v[0] for v in xy), max(v[0] for v in xy)
-    y0, y1 = min(v[1] for v in xy), max(v[1] for v in xy)
-    # oben etwas mehr Platz für die Beschriftung, unten für die Zahlenzeile
-    oben, unten = RAND + 16, RAND + 22
-    s = min((BREITE - 2 * RAND) / max(x1 - x0, 1e-9), (HOEHE - oben - unten) / max(y1 - y0, 1e-9))
-    s_max = (min(BREITE, HOEHE) / 2) / math.sin(MIN_SPAN * RAD)
-    s = max(r_ganz, min(s, s_max))
-    if s == r_ganz:
-        return Ortho(mitte, r_ganz, BREITE / 2, HOEHE / 2)
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    return Ortho(mitte, s, BREITE / 2 - s * cx, oben + (HOEHE - oben - unten) / 2 + s * cy)
+def pfad(rs):
+    return "".join("M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in r) + "Z" for r in rs)
 
 
-# --------------------------------------------------------------------------- #
-# Weltkarte (TopoJSON von world-atlas) entschlüsseln
-# --------------------------------------------------------------------------- #
-def topo_boegen(topo):
-    """TopoJSON speichert Linien als ganzzahlige Differenzen – hier zurück in lon/lat."""
-    sx, sy = topo["transform"]["scale"]
-    tx, ty = topo["transform"]["translate"]
-    boegen = []
-    for arc in topo["arcs"]:
-        x = y = 0
-        pts = []
-        for dx, dy in arc:
-            x += dx
-            y += dy
-            pts.append((x * sx + tx, y * sy + ty))
-        boegen.append(pts)
-    return boegen
-
-
-def ring_aus(boegen, idx):
-    """Setzt einen Ring aus Bögen zusammen; ~i (negativ) heißt: Bogen i rückwärts."""
-    pts = []
-    for i in idx:
-        b = boegen[i] if i >= 0 else boegen[~i][::-1]
-        pts.extend(b if not pts else b[1:])
-    return pts
-
-
-def landflaechen(topo, boegen):
-    """Alle Landpolygone als Listen von Ringen."""
-    polys = []
-    for g in topo["objects"]["land"]["geometries"]:
-        teile = [g["arcs"]] if g["type"] == "Polygon" else g["arcs"]
-        for poly in teile:
-            polys.append([ring_aus(boegen, r) for r in poly])
-    return polys
-
-
-def grenzlinien(topo, boegen):
-    """Bögen, die zu zwei verschiedenen Ländern gehören = Staatsgrenzen (wie topojson.mesh)."""
-    nutzer = {}
-    for n, g in enumerate(topo["objects"]["countries"]["geometries"]):
-        if g.get("type") not in ("Polygon", "MultiPolygon"):
-            continue
-        teile = [g["arcs"]] if g["type"] == "Polygon" else g["arcs"]
-        for poly in teile:
-            for ring in poly:
-                for i in ring:
-                    nutzer.setdefault(i if i >= 0 else ~i, set()).add(n)
-    return [boegen[i] for i, s in nutzer.items() if len(s) > 1]
-
-
-# --------------------------------------------------------------------------- #
-# Projizieren und auf Kugel und Bildrand zuschneiden
-# --------------------------------------------------------------------------- #
-def flaeche_proj(proj, ringe, scheibe):
-    """
-    Projiziert ein Polygon. Punkte auf der Rückseite werden auf den Kugelrand
-    geschoben – für eine kleine Vorschau genau genug. Danach wird auf die
-    sichtbare Kugelscheibe zugeschnitten.
-    """
-    def ring(r):
-        out = []
-        for lon, lat in r:
-            x, y, cosc = proj.roh(lon, lat)
-            if cosc < 0:  # Rückseite → auf den Rand der Scheibe
-                n = math.hypot(x, y) or 1.0
-                x, y = x / n, y / n
-            out.append(proj.bild(x, y))
-        return out
-
-    aussen = ring(ringe[0])
-    if len(aussen) < 4:
-        return None
-    # Ganz auf der Rückseite liegende Flächen weglassen
-    if all(proj.roh(lon, lat)[2] < 0 for lon, lat in ringe[0][::max(1, len(ringe[0]) // 40)]):
-        return None
-    g = Polygon(aussen, [ring(r) for r in ringe[1:] if len(r) >= 4]).buffer(0)
-    return g.intersection(scheibe) if not g.is_empty else None
-
-
-def linie_proj(proj, pts):
-    """Projiziert eine Linie und trennt sie dort auf, wo sie hinter die Kugel läuft."""
-    teile, aktuell = [], []
-    for lon, lat in pts:
-        xy, vorn = proj(lon, lat)
-        if vorn:
-            aktuell.append(xy)
-        elif aktuell:
-            teile.append(aktuell)
-            aktuell = []
-    if aktuell:
-        teile.append(aktuell)
-    return [t for t in teile if len(t) > 1]
-
-
-def pfad(geom, nk=1):
-    """Wandelt eine shapely-Geometrie in SVG-Pfaddaten um (nk = Nachkommastellen)."""
-    f = lambda v: f"{v:.{nk}f}".rstrip("0").rstrip(".")
-    teile = []
-
-    def ring(coords, schliessen):
-        c = list(coords)
-        if len(c) < 2:
-            return
-        teile.append("M" + "L".join(f"{f(x)} {f(y)}" for x, y in c) + ("Z" if schliessen else ""))
-
-    def geo(g):
-        if g.is_empty:
-            return
-        t = g.geom_type
-        if t == "Polygon":
-            ring(g.exterior.coords[:-1], True)
-            for r in g.interiors:
-                ring(r.coords[:-1], True)
-        elif t == "LineString":
-            ring(g.coords, False)
-        elif t.startswith("Multi") or t == "GeometryCollection":
-            for x in g.geoms:
-                geo(x)
-
-    geo(geom)
-    return "".join(teile)
-
-
-def esc(s):
-    return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
-
-
-def tausender(n):
-    return f"{n:,}".replace(",", ".")
-
-
-# --------------------------------------------------------------------------- #
-# Bild zusammensetzen
-# --------------------------------------------------------------------------- #
-def zeichnen():
-    daten = js_laden(DATEN)
-    karten = daten["karten"]
-    topo = js_laden(WELT)
-    boegen = topo_boegen(topo)
-
-    # Randpunkte aller Gebiete (je Gebiet höchstens 24) bestimmen den Ausschnitt
-    punkte, zentren = [], []
+def verteilen(karten, g):
+    """Teilt die Karten auf: Hauptkarte Europa, Nebenkarten, außerhalb von beidem."""
+    hin = lambert(g["projektion"])
+    b0 = g["bilder"][0]
+    haupt, neben, aussen = [], {}, []
     for k in karten:
-        ring = [p for poly in k["gebiet"]["coordinates"] for p in poly[0]]
-        schritt = max(1, len(ring) // 24)
-        punkte += [tuple(p) for p in ring[::schritt]]
-        zentren.append(tuple(k["zentrum"]))
-    proj = ansicht(punkte, zentren)
-
-    rahmen = box(0, 0, BREITE, HOEHE)
-    kreis = Point(proj.tx, proj.ty).buffer(proj.s, quad_segs=64)
-    scheibe = kreis.intersection(rahmen)
-
-    # Land (erst vereinigen, dann vereinfachen: 0,4 px Toleranz reichen für die Vorschau)
-    land = [flaeche_proj(proj, p, scheibe) for p in landflaechen(topo, boegen)]
-    land = unary_union([g for g in land if g is not None and not g.is_empty]).simplify(0.4)
-
-    def linien(liste):
-        teile = [LineString(t) for pts in liste for t in linie_proj(proj, pts)]
-        return MultiLineString(teile).intersection(rahmen).simplify(0.4) if teile else None
-
-    grenzen = linien(grenzlinien(topo, boegen))
-
-    # Gradnetz: Abstand passend zum Ausschnitt (10°, 5° oder 1°)
-    halb = math.degrees(math.asin(min(1.0, min(BREITE, HOEHE) / 2 / proj.s)))
-    st = 10 if halb > 25 else 5 if halb > 6 else 1
-    netz_pts = [[(lo, la / 2) for la in range(-178, 179)] for lo in range(-180, 180, st)]
-    netz_pts += [[(lo / 2, la) for lo in range(-360, 361)] for la in range(-90 + st, 90, st)]
-    netz = linien(netz_pts)
-
-    # Gebiete der Führer
-    gebiete = []
-    for i, k in enumerate(karten):
-        farbe = FARBNAMEN.get(k.get("farbe", ""), GEBIETSFARBEN[i % len(GEBIETSFARBEN)])
-        teile = [flaeche_proj(proj, poly, scheibe) for poly in k["gebiet"]["coordinates"]]
-        g = unary_union([t for t in teile if t is not None and not t.is_empty])
-        zx, zy = proj(*k["zentrum"])[0]
-        gebiete.append({"k": k, "farbe": farbe, "g": g, "z": (zx, zy)})
-
-    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {BREITE} {HOEHE}" width="{BREITE}" height="{HOEHE}" role="img" aria-label="Karte der Gebiete mit geologischen Führern">',
-           f'<rect width="{BREITE}" height="{HOEHE}" fill="{FARBE["hintergrund"]}"/>',
-           f'<path d="{pfad(kreis.intersection(rahmen.buffer(2)))}" fill="{FARBE["meer"]}"/>']
-    if netz is not None:
-        svg.append(f'<path d="{pfad(netz)}" fill="none" stroke="{FARBE["netz"]}" stroke-width=".6"/>')
-    svg.append(f'<path d="{pfad(land)}" fill="{FARBE["land"]}" stroke="{FARBE["kueste"]}" stroke-width=".7" stroke-linejoin="round"/>')
-    if grenzen is not None:
-        svg.append(f'<path d="{pfad(grenzen)}" fill="none" stroke="{FARBE["grenze"]}" stroke-width=".8"/>')
-    if proj.s < max(BREITE, HOEHE):  # Kugelrand nur zeigen, wenn er im Bild liegt
-        svg.append(f'<path d="{pfad(kreis.exterior)}" fill="none" stroke="#b9c0b4" stroke-width="1"/>')
-
-    # Flächen; sehr kleine Gebiete bekommen zusätzlich einen Punkt
-    belegt = []
-    beschriftungen = []
-    for gb in sorted(gebiete, key=lambda x: -x["g"].area):
-        g, farbe = gb["g"], gb["farbe"]
-        if not g.is_empty:
-            svg.append(f'<path d="{pfad(g)}" fill="{farbe}" fill-opacity=".38" stroke="{farbe}" stroke-width="1.4" stroke-linejoin="round"/>')
-        klein = g.is_empty or g.area < 120
-        if klein and 0 <= gb["z"][0] <= BREITE and 0 <= gb["z"][1] <= HOEHE:
-            svg.append(f'<circle cx="{gb["z"][0]:.1f}" cy="{gb["z"][1]:.1f}" r="6" fill="{farbe}" stroke="#fff" stroke-width="2"/>')
-        # Beschriftung über dem Gebiet, sonst darunter; überdeckte Namen entfallen
-        if g.is_empty:
-            bx0 = bx1 = gb["z"][0]
-            by0, by1 = gb["z"][1] - 6, gb["z"][1] + 6
+        nk = next((n for n in g["nebenkarten"]
+                   if 0 <= plattkarte(n)(*k["zentrum"])[0] <= n["b"] and 0 <= plattkarte(n)(*k["zentrum"])[1] <= n["h"]
+                   and abs(k["zentrum"][0] - n["lon0"]) < 60), None)
+        x, y = hin(*k["zentrum"]) if k["zentrum"][1] > -20 else (1e9, 1e9)
+        if nk:
+            neben.setdefault(nk["id"], []).append(k)
+        elif b0["x"] < x < b0["x"] + b0["b"] and b0["y"] < y < b0["y"] + b0["h"]:
+            haupt.append(k)
         else:
-            bx0, by0, bx1, by1 = g.bounds
-        name = gb["k"]["name"]
-        w = len(name) * 8.2 + 6
-        x = min(max((bx0 + bx1) / 2, w / 2 + 6), BREITE - w / 2 - 6)
-        for y in (by0 - 7, by1 + 18):
-            y = min(max(y, 18), HOEHE - 30)
-            r = (x - w / 2, y - 14, x + w / 2, y + 3)
-            if not any(r[0] < q[2] and r[2] > q[0] and r[1] < q[3] and r[3] > q[1] for q in belegt):
-                belegt.append(r)
-                beschriftungen.append(f'<text x="{x:.1f}" y="{y:.1f}">{esc(name)}</text>')
-                break
-    svg.append(f'<g font-family="{SCHRIFT}" font-size="14.5" font-weight="700" text-anchor="middle" fill="{FARBE["text"]}" '
-               f'stroke="{FARBE["halo"]}" stroke-width="4" stroke-linejoin="round" paint-order="stroke">{"".join(beschriftungen)}</g>')
+            aussen.append(k)
+    return haupt, neben, aussen
 
-    # Zahlenzeile unten links
-    n_f = sum(len(k["fuehrer"]) for k in karten)
-    n_l = sum(f.get("n", 0) for k in karten for f in k["fuehrer"])
-    zeile = f'{len(karten)} {"Gebiet" if len(karten) == 1 else "Gebiete"} · {n_f} Führer · {tausender(n_l)} Stellen'
-    bw = len(zeile) * 6.6 + 22
-    svg.append(f'<g font-family="{SCHRIFT}" font-size="12" font-weight="600"><rect x="10" y="{HOEHE - 34}" width="{bw:.0f}" height="24" rx="12" '
-               f'fill="#fafbf8" fill-opacity=".94" stroke="#d6dbd2"/><text x="21" y="{HOEHE - 18}" fill="{FARBE["grau"]}">{esc(zeile)}</text></g>')
-    svg.append("</svg>")
 
-    AUSGABE.write_text("\n".join(svg) + "\n", encoding="utf-8")
-    print(f"Geschrieben: {AUSGABE.name} ({AUSGABE.stat().st_size / 1024:.1f} KB)")
+# --------------------------------------------------------------------------- #
+# Platz für die Wahrzeichen suchen (gleiches Verfahren wie in index.html)
+# --------------------------------------------------------------------------- #
+def platzieren(gebiete, iw, ih, bild, gesperrt):
+    """
+    gebiete: Liste mit id, c (Mitte), pts (Randpunkte), hint (Wunschabstand oder None)
+    Ergebnis: {id: (x, y)} – Mitte des Wahrzeichens; ohne freien Platz fehlt der Eintrag.
+    """
+    belegt, ergebnis = list(gesperrt), {}
+    for g in sorted(gebiete, key=lambda g: g["hint"] is None):
+        cx, cy = g["c"]
+        kandidaten = [(h[0], h[1], -1.0) for h in (g["hint"] or [])]
+        for d in (0.7, 0.95, 1.25, 1.6):                     # erst nah, dann weiter weg
+            for i in range(16):
+                w = math.pi / 8 * i
+                kandidaten.append((d * iw * math.cos(w), d * iw * 0.8 * math.sin(w), 0.0))
+        best = None
+        for dx, dy, bonus in kandidaten:
+            x0, y0 = cx + dx - iw / 2, cy + dy - ih / 2
+            x1, y1 = x0 + iw, y0 + ih
+            if x0 < 4 or y0 < 4 or x1 > bild[0] - 4 or y1 > bild[1] - 4:
+                continue                                     # ragt aus dem Bild
+            if any(x0 < b[2] and x1 > b[0] and y0 < b[3] and y1 > b[1] for b in belegt):
+                continue                                     # überdeckt anderes
+            kosten = math.hypot(dx, dy) / iw + bonus
+            for o in gebiete:                                # Gebiete möglichst frei lassen
+                t = sum(x0 < px < x1 and y0 < py < y1 for px, py in o["pts"]) / len(o["pts"])
+                kosten += t * (1.2 if o is g else 2.0)
+            if best is None or kosten < best[0]:
+                best = (kosten, cx + dx, cy + dy)
+        if best and best[0] < 2.4:
+            ergebnis[g["id"]] = best[1:]
+            belegt.append((best[1] - iw / 2, best[2] - ih / 2, best[1] + iw / 2, best[2] + ih / 2))
+    return ergebnis
+
+
+# --------------------------------------------------------------------------- #
+# Bildteile
+# --------------------------------------------------------------------------- #
+def als_daten(bild, qualitaet=78):
+    """Bild als WebP-Text, der direkt in der SVG-Datei stehen kann."""
+    puffer = io.BytesIO()
+    bild.save(puffer, "WEBP", quality=qualitaet, method=6)
+    return "data:image/webp;base64," + base64.b64encode(puffer.getvalue()).decode()
+
+
+def relief(g, x0, y0, b, h, px):
+    """Schneidet den Ausschnitt (in Karteneinheiten) aus den Reliefbildern, px Pixel breit."""
+    f = px / b
+    aus = Image.new("RGB", (px, round(h * f)), MEER)
+    for t in g["bilder"]:                                    # erst grob, dann das feine Bild darüber
+        im = Image.open(ORDNER / t["datei"]).convert("RGBA")
+        s = im.width / t["b"]
+        teil = im.transform(aus.size, Image.Transform.AFFINE,
+                            (s / f, 0, (x0 - t["x"]) * s, 0, s / f, (y0 - t["y"]) * s), Image.Resampling.BICUBIC)
+        aus.paste(teil, (0, 0), teil)
+    return aus
+
+
+def zeichnung(datei, x, y, b, h):
+    """Setzt ein Wahrzeichen als verschachteltes SVG an die richtige Stelle."""
+    s = (ORDNER / datei).read_text(encoding="utf-8")
+    kopf, rest = re.match(r"\s*<svg([^>]*)>(.*)", s, re.S).groups()
+    kopf = re.sub(r'\s(xmlns|width|height)="[^"]*"', "", kopf)
+    return f'<svg x="{x:.1f}" y="{y:.1f}" width="{b}" height="{h:.1f}"{kopf}>{rest.strip()}'
+
+
+def fassung(d, v):
+    g, mit_zeichen = d["grundkarte"], d["ansicht"].get("wahrzeichen", True)
+    B, H, iw = v["b"], v["h"], v["icon"]
+    haupt, neben, _ = verteilen(d["karten"], g)
+    hin = lambert(g["projektion"])
+
+    # Ausschnitt: alle Gebiete in die freie Fläche einpassen, aber nicht beliebig nah heran
+    alle = [p for k in haupt for r in ringe(k, hin) for p in r]
+    ux0, uy0 = min(p[0] for p in alle), min(p[1] for p in alle)
+    ux1, uy1 = max(p[0] for p in alle), max(p[1] for p in alle)
+    fx0, fy0, fx1, fy1 = v["frei"]
+    w = g["bilder"][0]                                       # Rand der Reliefkarte: nie darüber hinaus
+    k = max(min((fx1 - fx0) / (ux1 - ux0), (fy1 - fy0) / (uy1 - uy0), 1.2), B / w["b"], H / w["h"])
+    tx, ty = (fx0 + fx1) / 2 - k * (ux0 + ux1) / 2, (fy0 + fy1) / 2 - k * (uy0 + uy1) / 2
+    tx = min(max(tx, B - k * (w["x"] + w["b"])), -k * w["x"])
+    ty = min(max(ty, H - k * (w["y"] + w["h"])), -k * w["y"])
+    proj = lambda lon, lat: (lambda p: (p[0] * k + tx, p[1] * k + ty))(hin(lon, lat))
+
+    t = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {B} {H}" width="{B}" height="{H}">',
+         f'<image width="{B}" height="{H}" href="{als_daten(relief(g, -tx / k, -ty / k, B / k, H / k, round(B * 1.6)))}"/>']
+
+    # Ammonit (leicht gedreht, am linken Rand angeschnitten)
+    ax, ay, ab = v["ammonit"]
+    a = Image.open(AMMONIT)
+    ah = ab * a.height / a.width
+    a = a.resize((ab * 2, round(ah * 2)), Image.Resampling.LANCZOS)
+    t.append(f'<image x="{ax}" y="{ay}" width="{ab}" height="{ah:.0f}" transform="rotate(-14 {ax + ab / 2} {ay + ah / 2:.0f})" href="{als_daten(a, 82)}"/>')
+
+    gebiete = []
+    for q in haupt:
+        rs = ringe(q, proj)
+        t.append(f'<path d="{pfad(rs)}" fill="{ROT}" fill-opacity=".42" stroke="{ROT_RAND}" stroke-width="1.2"/>')
+        pts = [p for r in rs for p in r]
+        hint = q.get("neben")
+        gebiete.append({"id": q["id"], "c": proj(*q["zentrum"]), "pts": pts[::max(1, len(pts) // 24)], "datei": q.get("wahrzeichen"),
+                        "hint": [(hint[0] * m, hint[1] * m) for m in (k, iw / 104, iw / 104 * .8)] if hint else None})
+
+    # Nebenkarten unten rechts nebeneinander, die erste ganz rechts
+    nx, ny, nb = v["neben"]
+    kasten, gesperrt = [], [v["schild"], (ax, ay, ax + ab * .92, ay + ah * .92)]
+    for nk in g["nebenkarten"]:
+        if nk["id"] not in neben:
+            continue
+        f = nb / nk["b"]
+        nh = nk["h"] * f
+        im = Image.open(ORDNER / nk["datei"]).convert("RGB")
+        kasten.append(f'<g transform="translate({nx} {ny})"><image width="{nb}" height="{nh:.0f}" href="{als_daten(im)}"/><g transform="scale({f:.4f})">')
+        np_ = plattkarte(nk)
+        for q in neben[nk["id"]]:
+            kasten.append(f'<path d="{pfad(ringe(q, np_))}" fill="{ROT}" fill-opacity=".5" stroke="{ROT_RAND}" stroke-width="1.4"/>')
+        kasten.append("</g>")
+        if mit_zeichen and len(neben[nk["id"]]) == 1 and neben[nk["id"]][0].get("wahrzeichen"):
+            ib = round(nb * .47)
+            kasten.append(zeichnung(neben[nk["id"]][0]["wahrzeichen"], nb * .06, nh * .24, ib, ib * 2 / 3))
+        kasten.append(f'<rect width="{nb}" height="{nh:.0f}" fill="none" stroke="{HELL}" stroke-width="3"/></g>')
+        gesperrt.append((nx - 6, ny - 6, nx + nb + 6, ny + nh + 6))
+        nx -= nb + 14
+
+    if mit_zeichen:
+        ih = iw * 2 / 3
+        platz = platzieren([x for x in gebiete if x["datei"]], iw, ih, (B, H), gesperrt)
+        for x in gebiete:                                    # gestrichelte Linie vom Gebiet zum Wahrzeichen
+            if x["id"] in platz:
+                (cx, cy), (px, py) = x["c"], platz[x["id"]]
+                dx, dy = cx - px, cy - py
+                r = math.hypot(dx / (iw * .56), dy / (ih * .6))
+                if r > 1.12:
+                    t.append(f'<path d="M{cx:.0f} {cy:.0f}L{px + dx / r:.0f} {py + dy / r:.0f}" fill="none" stroke="{ROT}" stroke-width="2" stroke-dasharray="6 5"/>')
+        for x in gebiete:
+            if x["id"] in platz:
+                px, py = platz[x["id"]]
+                t.append(zeichnung(x["datei"], px - iw / 2, py - ih / 2, iw, ih))
+        weg = [x["id"] for x in gebiete if x["id"] not in platz]
+        if weg:
+            print(f"  {v['datei']}: ohne Wahrzeichen (kein Platz oder keine Zeichnung): {', '.join(weg)}")
+    t += kasten + ["</svg>"]
+    (ORDNER / v["datei"]).write_text("\n".join(t), encoding="utf-8")
+    print(f"Geschrieben: {v['datei']} ({(ORDNER / v['datei']).stat().st_size / 1024:.0f} KB)")
+
+
+def zeichnen():
+    text = DATEN.read_text(encoding="utf-8")
+    d = json.loads(text.split("=", 1)[1].strip().rstrip(";"))
+    for v in FASSUNGEN:
+        fassung(d, v)
 
 
 if __name__ == "__main__":
