@@ -364,6 +364,31 @@
           }
         }
       ]
+    },
+    {
+      "id": "hessen",
+      "name": "Hessen und Mainzer Becken",
+      "titel": "Der Hessen-Führer von 1911 heute",
+      "seite": "hessen/",
+      "farbe": "r2",
+      "text": "Ganggesteine am Melibokus, das Felsenmeer, Messel als „Braunkohlengrube“, die Brandungsklippen von Wöllstein, Rutschhänge in Rheinhessen und die falschen Krater am Rand des Vogelsberges – 267 Stellen aus dem Führer von Lepsius, Klemm, Steuer und Schottler, mit vollständigem Originaltext, den Tafeln I bis XII und geologischen Karten von HLNUG, LGB und LGRB.",
+      "fuehrer": [
+        {
+          "id": "lepsius1911",
+          "kurz": "Lepsius u. a. 1911",
+          "titel": "Geologischer Führer durch das Großherzogtum Hessen",
+          "autor": "R. Lepsius, G. Klemm, A. Steuer, W. Schottler",
+          "jahr": 1911,
+          "link": "hessen/",
+          "punkte": {
+            "datei": "hessen/index.html",
+            "skript": "hesdata",
+            "liste": "rows",
+            "lat": "la",
+            "lon": "lo"
+          }
+        }
+      ]
     }
   ]
 }
