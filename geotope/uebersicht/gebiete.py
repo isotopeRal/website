@@ -20,8 +20,8 @@ selbst berechnet:
 
 Ergebnis ist die Datei fuehrer.js im selben Ordner. Sie enthält die
 Angaben aus fuehrer.json, die Umrisse und die Zahl der Lokalitäten.
-Anschließend zeichnet vorschau.py daraus das Vorschaubild vorschau.svg
-für den HTML-Block auf der Startseite.
+Anschließend zeichnet vorschau.py daraus die Vorschaubilder vorschau.svg und
+vorschau-schmal.svg für die Seite „Unterwegs“.
 
 Einen neuen Führer hinzufügen
 -----------------------------
@@ -33,6 +33,20 @@ Einen neuen Führer hinzufügen
      Skript bei jedem Push selbst aus. Wer die Seite vorher lokal ansehen
      will, startet es von Hand: python geotope/uebersicht/gebiete.py
   3. Der Ausschnitt der Übersichtskarte passt sich von selbst an.
+
+Angaben für die Darstellung (alle freiwillig, je Karte in fuehrer.json;
+Bildpfade relativ zum Ordner geotope/uebersicht/):
+  "kurzname"     Name auf der Karte, falls "name" zu lang ist
+  "kurztitel"    kurzer Titel im Steckbrief
+  "kurztext"     ein Satz im Steckbrief (sonst wird "text" genommen)
+  "wahrzeichen"  gezeichnetes Bildchen, SVG im Format 120 x 80; ohne Angabe
+                 steht nur der Name beim Gebiet
+  "neben"        [rechts, unten]: Wunschplatz des Wahrzeichens neben der
+                 Gebietsmitte; ohne Angabe sucht die Karte selbst einen Platz
+  "bild"         {"datei": …, "text": Bildunterschrift, "foto": true/false}
+Liegt ein Gebiet außerhalb Europas, braucht es ein eigenes Kästchen unter
+"grundkarte" → "nebenkarten" (siehe werkstatt/grundkarte.py). Fehlt es, steht
+der Führer trotzdem in der Liste, nur eben nicht auf der Karte.
 
 Benötigt: Python 3.9+ und das Paket shapely (pip install shapely).
 
@@ -234,7 +248,15 @@ def main():
         eintrag.update({"fuehrer": fuehrer_aus, "zentrum": zentrum, "gebiet": gebiet})
         karten_aus.append(eintrag)
 
-    daten = {"stand": date.today().isoformat(), "karten": karten_aus}
+    # Bilder und Wahrzeichen prüfen: Fehlt eine Datei, wird sie weggelassen, statt dass die Seite ein Loch zeigt
+    for k in karten_aus:
+        if k.get("wahrzeichen") and not (ORDNER / k["wahrzeichen"]).exists():
+            print(f"  ! Wahrzeichen fehlt: {k.pop('wahrzeichen')}")
+        if k.get("bild") and not (ORDNER / k["bild"]["datei"]).exists():
+            print(f"  ! Bild fehlt: {k.pop('bild')['datei']}")
+
+    daten = {"stand": date.today().isoformat(), "ansicht": register.get("ansicht", {}),
+             "grundkarte": register["grundkarte"], "karten": karten_aus}
     # Als Skript (window.FUEHRER = …) statt reinem JSON, damit die Seite auch
     # direkt von der Festplatte (file://) geöffnet funktioniert
     AUSGABE.write_text(
@@ -244,10 +266,12 @@ def main():
     )
     print(f"Geschrieben: {AUSGABE.name} ({AUSGABE.stat().st_size / 1024:.1f} KB)")
 
-    # Zum Schluss die Mini-Vorschau (vorschau.svg) für die Startseite neu zeichnen
+    # Zum Schluss die Vorschaubilder für die Seite „Unterwegs“ neu zeichnen
     sys.path.insert(0, str(ORDNER))
     sys.dont_write_bytecode = True  # keinen __pycache__-Ordner im Repo anlegen
     import vorschau
+    for k in vorschau.verteilen(karten_aus, register["grundkarte"])[2]:
+        print(f"  ! {k['name']} liegt außerhalb der Karte und steht nur in der Liste (Nebenkarte anlegen)")
     vorschau.zeichnen()
 
 

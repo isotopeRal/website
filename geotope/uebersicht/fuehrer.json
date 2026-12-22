@@ -1,5 +1,50 @@
 {
   "_hinweis": "Pflegedatei der Übersichtskarte (geotope/index.html). gebiete.py berechnet daraus die Umrisse und schreibt fuehrer.js, das die Seite lädt; auf GitHub geschieht das bei jedem Push automatisch. Alle Pfade (seite, link, datei) sind relativ zum Ordner geotope/.",
+  "_ansicht": "wahrzeichen: false blendet alle gezeichneten Wahrzeichen aus (Karte und Vorschau). start: Karte, deren Steckbrief auf großen Bildschirmen beim Öffnen gezeigt wird (null = keiner).",
+  "ansicht": {
+    "wahrzeichen": true,
+    "start": "kampanien"
+  },
+  "_grundkarte": "Projektion und Bilder der Reliefkarte; nur zusammen mit werkstatt/grundkarte.py ändern. nebenkarten: eigene Kästchen für Gebiete außerhalb Europas.",
+  "grundkarte": {
+    "projektion": {
+      "lat0": 47.6,
+      "lon0": 11.2,
+      "p1": 43,
+      "p2": 54,
+      "km_je_einheit": 2.02,
+      "x0": 770,
+      "y0": 455
+    },
+    "bilder": [
+      {
+        "datei": "karte/europa.webp",
+        "x": -840,
+        "y": -860,
+        "b": 2500,
+        "h": 2060
+      },
+      {
+        "datei": "karte/mitteleuropa.webp",
+        "x": -60,
+        "y": -60,
+        "b": 1560,
+        "h": 1020
+      }
+    ],
+    "nebenkarten": [
+      {
+        "id": "suedafrika",
+        "name": "Südafrika",
+        "datei": "karte/suedafrika.webp",
+        "b": 300,
+        "h": 200,
+        "lat0": -28.6,
+        "lon0": 26.2,
+        "km_je_einheit": 7.2
+      }
+    ]
+  },
   "karten": [
     {
       "id": "sachsen",
@@ -7,6 +52,13 @@
       "titel": "Geotope in Sachsen",
       "seite": "sachsen/",
       "text": "Geotopkataster des LfULG mit Aufschlüssen, Felsen, Findlingen, Quellen und Höhlen; dazu drei historische Führer als zuschaltbare Ebenen.",
+      "kurztitel": "Drei Führer und das Geotopkataster",
+      "kurztext": "Aufschlüsse, Felsen, Findlinge, Quellen und Höhlen, dazu drei historische Führer.",
+      "wahrzeichen": "wahrzeichen/sachsen.svg",
+      "neben": [
+        8,
+        -96
+      ],
       "fuehrer": [
         {
           "id": "geotope",
@@ -75,6 +127,17 @@
       "titel": "Deeckes Kampanien-Führer heute",
       "seite": "kampanien/",
       "text": "Vesuv, Phlegräische Felder, Ischia, Capri und die Kalkgebirge um Neapel und Salerno.",
+      "kurztext": "Vesuv, Phlegräische Felder, Ischia, Capri und die Kalkgebirge um Neapel und Salerno.",
+      "wahrzeichen": "wahrzeichen/kampanien.svg",
+      "neben": [
+        -126,
+        -47
+      ],
+      "bild": {
+        "datei": "bilder/kampanien.webp",
+        "text": "Fig. 16: Aschenkegel des Vesuv mit den Laven von 1858",
+        "foto": true
+      },
       "fuehrer": [
         {
           "id": "deecke1901",
@@ -99,6 +162,12 @@
       "titel": "Deeckes Pommern-Führer heute",
       "seite": "pommern/",
       "text": "Kreidekliffs, Jura- und Kreideschollen, Tongruben, Endmoränen und Solquellen von Rügen bis Danzig.",
+      "kurztext": "Kreidekliffs, Tongruben, Endmoränen und Solquellen von Rügen bis Danzig.",
+      "wahrzeichen": "wahrzeichen/pommern.svg",
+      "neben": [
+        98,
+        -41
+      ],
       "fuehrer": [
         {
           "id": "deecke1899",
@@ -123,6 +192,17 @@
       "titel": "Rothpletz' Alpenführer heute",
       "seite": "alpen/",
       "text": "Überschiebungen, Fossilfundstellen, Bergstürze und Gletschertöpfe zwischen Bodensee und Engadin: Allgäu, Rätikon, Graubünden und Glarner Alpen.",
+      "kurztitel": "Geologischer Führer durch die Alpen",
+      "kurztext": "Überschiebungen, Bergstürze und Gletschertöpfe zwischen Bodensee und Engadin.",
+      "wahrzeichen": "wahrzeichen/alpen.svg",
+      "neben": [
+        102,
+        -60
+      ],
+      "bild": {
+        "datei": "bilder/alpen.webp",
+        "text": "Fig. 29: Blick von der Fahrstraße unterhalb Brand auf die Wasenspitz"
+      },
       "fuehrer": [
         {
           "id": "rothpletz1902",
@@ -147,6 +227,12 @@
       "titel": "Hibschs Mittelgebirgsführer heute",
       "seite": "mittelgebirge/",
       "text": "Phonolithkuppen, Basaltgänge, Zeolith-Fundorte, Pyropseifen und Braunkohle zwischen Ústí, Bílina, Most und Litoměřice.",
+      "kurztext": "Phonolithkuppen, Basaltgänge, Zeolith-Fundorte und Pyropseifen.",
+      "wahrzeichen": "wahrzeichen/mittelgebirge.svg",
+      "neben": [
+        117,
+        47
+      ],
       "fuehrer": [
         {
           "id": "hibsch1930",
@@ -171,6 +257,13 @@
       "titel": "Eifel-Geologie heute",
       "seite": "eifel/",
       "text": "Devonische Richtprofile und Typlokalitäten, Kalkmulden, Maare, Laacher-See-Tephra, Gruben und Museen zwischen Aachen, Trier und Koblenz.",
+      "kurztitel": "Erforschungsgeschichte und Exkursionsheft",
+      "kurztext": "Kalkmulden, Maare, Laacher-See-Tephra und Gruben zwischen Aachen, Trier und Koblenz.",
+      "wahrzeichen": "wahrzeichen/eifel.svg",
+      "neben": [
+        -96,
+        -65
+      ],
       "fuehrer": [
         {
           "id": "rath2003",
@@ -195,6 +288,13 @@
       "titel": "Harz-Geologie heute",
       "seite": "harz/",
       "text": "Klippen, Typlokalitäten, Steinbrüche, Gruben, Karst und Museen im Geopark Harz · Braunschweiger Land · Ostfalen – mit den vollständigen Unterlagen der Harz-Exkursion der TU Berlin.",
+      "kurztitel": "Klassische Quadratmeilen der Geologie",
+      "kurztext": "Klippen, Steinbrüche, Gruben und Karst, mit den Unterlagen der Harz-Exkursion.",
+      "wahrzeichen": "wahrzeichen/harz.svg",
+      "neben": [
+        -11,
+        -82
+      ],
       "fuehrer": [
         {
           "id": "harz8",
@@ -219,6 +319,15 @@
       "titel": "Südafrika-Geologie heute",
       "seite": "suedafrika/",
       "text": "Barberton-Grünsteingürtel, Bushveld-Komplex, Witwatersrand, Vredefort-Impaktstruktur, Tswaing-Krater und Kimberlite – mit den Unterlagen der Südafrika-Exkursionen 2012 und 2014.",
+      "kurzname": "Südafrika",
+      "kurztitel": "Zur Geologie des Kaapvaal-Kratons",
+      "kurztext": "Barberton, Bushveld-Komplex, Witwatersrand, Vredefort und der Tswaing-Krater.",
+      "wahrzeichen": "wahrzeichen/suedafrika.svg",
+      "bild": {
+        "datei": "bilder/suedafrika.webp",
+        "text": "Gezeiten-Sandstein am Sheba Creek, eigenes Foto vom 20.03.2014",
+        "foto": true
+      },
       "fuehrer": [
         {
           "id": "kaapvaal2014",
@@ -242,8 +351,18 @@
       "name": "Sundgau (Mülhausen)",
       "titel": "Försters Mülhausen-Führer heute",
       "seite": "muelhausen/",
-      "farbe": "r3",
       "text": "Melanienkalk, Plattiger Steinmergel mit der Insektenfundstelle von Brunstatt, Meeressand, Sundgauschotter und Löss zwischen Mulhouse, Altkirch und Dannemarie – mit Försters entzerrter geologischer Karte von 1892.",
+      "kurzname": "Sundgau",
+      "kurztext": "Melanienkalk, die Insektenfundstelle von Brunstatt, Sundgauschotter und Löss.",
+      "wahrzeichen": "wahrzeichen/muelhausen.svg",
+      "neben": [
+        -129,
+        6
+      ],
+      "bild": {
+        "datei": "bilder/muelhausen.webp",
+        "text": "Taf. VI: Fossile Insekten"
+      },
       "fuehrer": [
         {
           "id": "foerster1892",
@@ -267,8 +386,17 @@
       "name": "Dalmatien",
       "titel": "Schuberts Dalmatien-Führer heute",
       "seite": "dalmatien/",
-      "farbe": "r7",
       "text": "Kreidefalten und Nummulitenkalke um Zadar, Šibenik und Split, das Karbon und die Trias der Paklenica im Velebit, die Trias- und Juraprofile bei Knin, Promina-Schichten und die Küste um Dubrovnik – mit allen Abbildungen und Schuberts entzerrtem Übersichtskärtchen von 1909. Dazu elf Haltepunkte auf der Insel Krk: Brecciekliffs von Stara Baška, die umstrittene Krk-Breccie, die Höhle Biserujka und der Flysch von Baška.",
+      "kurztext": "Kreidefalten und Nummulitenkalke um Zadar, Šibenik und Split, Trias im Velebit.",
+      "wahrzeichen": "wahrzeichen/dalmatien.svg",
+      "neben": [
+        75,
+        -88
+      ],
+      "bild": {
+        "datei": "bilder/dalmatien.webp",
+        "text": "Fig. 13: Profil durch den Monte Marjan bei Split"
+      },
       "fuehrer": [
         {
           "id": "schubert1909",
@@ -292,8 +420,18 @@
       "name": "Riesengebirge und Sudeten",
       "titel": "Gürichs Riesengebirgsführer heute",
       "seite": "riesengebirge/",
-      "farbe": "r1",
       "text": "Granitbrüche von Striegau, Gabbro und Serpentin am Zobten, Fossilfundorte im Glatzer Land, die Adersbacher Felsen, Kare und Moränen am Kamm, Erz- und Mineralfundorte und die Basalte zwischen Hirschberg und Lauban – 316 Stellen aus Gürichs 50 Exkursionen von 1900, mit vollständigem Originaltext und Abbildungen. Dazu die heutigen Geotope aus den Registern von PIG-PIB und ČGS.",
+      "kurzname": "Riesengebirge",
+      "kurztext": "Granitbrüche von Striegau, Fossilfundorte im Glatzer Land, Kare und Moränen am Kamm.",
+      "wahrzeichen": "wahrzeichen/riesengebirge.svg",
+      "neben": [
+        76,
+        -60
+      ],
+      "bild": {
+        "datei": "bilder/riesengebirge.webp",
+        "text": "Fig. 6: Gonioclymenia subarmata aus dem Clymenienkalk von Ebersdorf"
+      },
       "fuehrer": [
         {
           "id": "guerich1900",
@@ -320,8 +458,18 @@
       "name": "Oberitalienische Seen",
       "titel": "Tornquists Oberitalien-Führer heute",
       "seite": "oberitalien/",
-      "farbe": "r5",
       "text": "Riffkalke der Grigna, Galmeigruben der Bergamasker Alpen, Moränen am Iseo- und Gardasee, die Trias von Recoaro und die Fischschiefer von Bolca – 241 Stellen aus Tornquists 30 Exkursionen von 1902 (mit Baltzer und Porro), mit vollständigem Originaltext, Abbildungen und den geologischen Karten von ISPRA.",
+      "kurztitel": "Geologischer Führer durch Ober-Italien",
+      "kurztext": "Riffkalke der Grigna, Moränen am Iseo- und Gardasee, die Fischschiefer von Bolca.",
+      "wahrzeichen": "wahrzeichen/oberitalien.svg",
+      "neben": [
+        -122,
+        28
+      ],
+      "bild": {
+        "datei": "bilder/oberitalien.webp",
+        "text": "Abb. 16: Rückläufige Bergmoräne der jüngeren Eiszeit"
+      },
       "fuehrer": [
         {
           "id": "tornquist1902",
@@ -345,8 +493,17 @@
       "name": "Elsass und Vogesen",
       "titel": "Der Elsass-Führer von 1900 heute",
       "seite": "elsass/",
-      "farbe": "r6",
       "text": "Sandsteinburgen der Nordvogesen, die Pflanzenfundstelle von Sulzbad, die Lösswände von Achenheim, Silbergruben bei Markirch, Vogesenseen und Endmoränen, der Sundgau und der Pfirter Jura – 341 Stellen aus den Exkursionen von Benecke, Bücking, Schumacher und van Werveke, mit vollständigem Originaltext, allen 56 Abbildungen und den geologischen Karten des BRGM.",
+      "kurztext": "Sandsteinburgen der Nordvogesen, Silbergruben bei Markirch, Vogesenseen und Löss.",
+      "wahrzeichen": "wahrzeichen/elsass.svg",
+      "neben": [
+        -124,
+        -63
+      ],
+      "bild": {
+        "datei": "bilder/elsass.webp",
+        "text": "Fig. 35: Profil vom Königstuhl nach dem Thännchel"
+      },
       "fuehrer": [
         {
           "id": "benecke1900",
@@ -370,8 +527,19 @@
       "name": "Hessen und Mainzer Becken",
       "titel": "Der Hessen-Führer von 1911 heute",
       "seite": "hessen/",
-      "farbe": "r2",
       "text": "Ganggesteine am Melibokus, das Felsenmeer, Messel als „Braunkohlengrube“, die Brandungsklippen von Wöllstein, Rutschhänge in Rheinhessen und die falschen Krater am Rand des Vogelsberges – 267 Stellen aus dem Führer von Lepsius, Klemm, Steuer und Schottler, mit vollständigem Originaltext, den Tafeln I bis XII und geologischen Karten von HLNUG, LGB und LGRB.",
+      "kurzname": "Hessen",
+      "kurztext": "Ganggesteine am Melibokus, das Felsenmeer, Messel als „Braunkohlengrube“.",
+      "wahrzeichen": "wahrzeichen/hessen.svg",
+      "neben": [
+        -56,
+        -120
+      ],
+      "bild": {
+        "datei": "bilder/hessen.webp",
+        "text": "Tafel IV: Flussterrasse und Löss im Steinbruch bei Weisenau, Foto L. Fuchs",
+        "foto": true
+      },
       "fuehrer": [
         {
           "id": "lepsius1911",

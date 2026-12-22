@@ -505,6 +505,31 @@ def einbau_wanderweg(site: Path) -> None:
 
 
 # --------------------------------------------------------------------------- #
+# 0b. Vorschau der geologischen Führer in Unterwegs.html auf den neuesten Stand bringen
+# --------------------------------------------------------------------------- #
+# Vom Kommentar bis zum Ende des Links – so steht der Block im Nicepage-Export
+GFV_RE = re.compile(r'(?:<!--(?:(?!-->).)*?Geologische Führer(?:(?!-->).)*?-->\s*)?<style>\s*\.gfv\b.*?</style>\s*<a class="gfv".*?</a>', re.S)
+
+
+def einbau_vorschau(site: Path) -> None:
+    """Ersetzt den Vorschaublock in Unterwegs.html durch geotope/uebersicht/nicepage-block.html.
+
+    Der Block wurde einmal in Nicepage als HTML-Element eingefügt. Weil er hier bei jedem
+    Veröffentlichen ausgetauscht wird, muss er in Nicepage nie von Hand geändert werden.
+    """
+    block, seite = site / "geotope" / "uebersicht" / "nicepage-block.html", site / "Unterwegs.html"
+    if not block.exists() or not seite.exists():
+        return
+    s = seite.read_text(encoding="utf-8")
+    neu, n = GFV_RE.subn(lambda m: block.read_text(encoding="utf-8").strip(), s, count=1)
+    if n:
+        seite.write_text(neu, encoding="utf-8")
+        print("Vorschau der geologischen Führer in Unterwegs.html eingesetzt")
+    else:
+        print("! Unterwegs.html enthält keinen Vorschaublock (.gfv) – nichts ersetzt")
+
+
+# --------------------------------------------------------------------------- #
 def dir_size(p: Path) -> int:
     return sum(f.stat().st_size for f in p.rglob("*") if f.is_file())
 
@@ -516,6 +541,7 @@ def main():
     copy_site(src, dst)
     start = dir_size(dst)
     einbau_wanderweg(dst)
+    einbau_vorschau(dst)
     rewrite_image_refs(dst, optimize_images(dst))
     remove_branding(dst)
     optimize_css(dst)
