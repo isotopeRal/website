@@ -174,8 +174,8 @@ button:focus-visible,a:focus-visible,.area:focus-visible{outline:2px solid var(-
 "use strict";
 
 // Bis Oktober 2026 lag hier die Sachsen-Karte. Alte Links auf einen Steckbrief
-// (#g123 Geotop, #b12 Beck, #bg12 Beger) oder mit ?fuehrer=… dorthin weiterleiten.
-if (/^#(g|b|bg)\d+$/.test(location.hash) || /[?&]fuehrer=/.test(location.search)){
+// (#g123 Geotop, #b12 Beck, #bg12 Beger, #c12 Credner) oder mit ?fuehrer=… dorthin weiterleiten.
+if (/^#(g|b|bg|c)\d+$/.test(location.hash) || /[?&]fuehrer=/.test(location.search)){
   location.replace('sachsen/' + location.search + location.hash); return;
 }
 
