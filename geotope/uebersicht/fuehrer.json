@@ -187,6 +187,41 @@
       ]
     },
     {
+      "id": "mecklenburg",
+      "name": "Mecklenburg",
+      "titel": "Der Mecklenburg-Führer von 1899 heute",
+      "seite": "mecklenburg/",
+      "text": "Gefaltete Sande an der Stoltera, der Heilige Damm, kilometerlange Wallberge, das Felsenmeer von Blücherhof, Lias-Insekten bei Dobbertin, „Sternberger Kuchen“ und Braunkohle bei Malliß – 283 Stellen aus dem Führer von Eugen Geinitz, mit vollständigem Originaltext, 15 Tafeln und geologischen Karten von LUNG und BGR.",
+      "kurztext": "Gefaltete Kliffs, Wallberge, Endmoränen und die Insektenfundstelle Dobbertin.",
+      "wahrzeichen": "wahrzeichen/mecklenburg.svg",
+      "neben": [
+        -80,
+        -40
+      ],
+      "bild": {
+        "datei": "bilder/mecklenburg.webp",
+        "text": "Tafel 6: gestauchte Sandmulde im Geschiebemergel der Stoltera bei Warnemünde",
+        "foto": true
+      },
+      "fuehrer": [
+        {
+          "id": "geinitz1899",
+          "kurz": "Geinitz 1899",
+          "titel": "Geologischer Führer durch Mecklenburg",
+          "autor": "E. Geinitz",
+          "jahr": 1899,
+          "link": "mecklenburg/",
+          "punkte": {
+            "datei": "mecklenburg/index.html",
+            "skript": "meckdata",
+            "liste": "rows",
+            "lat": "la",
+            "lon": "lo"
+          }
+        }
+      ]
+    },
+    {
       "id": "alpen",
       "name": "Alpen",
       "titel": "Rothpletz' Alpenführer heute",
