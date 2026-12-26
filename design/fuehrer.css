@@ -1,0 +1,272 @@
+/* ==========================================================================
+   Einzelne geologische Führer im Design „Schichten“ (Schicht: Sand)
+   Wird NACH den eigenen Stilen des Führers geladen und überschreibt nur das Aussehen.
+   Artfarben und Kapitelfarben bleiben, wie sie im jeweiligen Führer stehen.
+   ========================================================================== */
+:root:root:root {
+  --bg: var(--schild); --panel: var(--schild); --fg: var(--tinte); --muted: var(--grau);
+  --line: var(--linie); --line-strong: var(--tinte); --halo: #ffffff;
+  --accent: var(--wegrot); --accent-fg: #ffffff; --accent-soft: var(--zeiger);     /* Auswahl; Eintrag unter der Maus */
+  --warn: var(--sand); --warn-soft: var(--sandhell);
+  --map-bg: #e8e8e2; --land: #fbfaf7; --land-n: #ebeae5; --grid: #8b9092; --city: var(--tinte);
+  --f-display: "D-DIN", "DIN Alternate", Bahnschrift, "Arial Narrow", sans-serif;
+  --f-mono: var(--f-display);
+  --f-ui: "Fira Sans", "Segoe UI", system-ui, sans-serif;
+  --f-body: var(--f-ui);
+  --me: var(--spiegelblau); --me-fill: rgba(20, 89, 140, .12);
+  --meer: #bed8e8;
+  --sandhell: #fff4dc;                                   /* Filter, Infokasten, markierte Textstelle */
+  --hinweis: #f0f1f1;                                    /* neutraler Hinweis */
+  --hinweis-gelb: #fde7ba; --hinweis-gruen: #e4f1dc;     /* z. B. Warnstufen */
+  --zu: #f9dfe3; --zu-schrift: #8e1b30;                  /* nicht zugänglich */
+}
+/* Nachtschicht */
+:root:root:root[data-schicht="nacht"] {
+  --halo: #12171b;
+  --map-bg: #23272a; --land: #2f322e; --land-n: #282b2b; --grid: #626a70;
+  --me-fill: rgba(140, 198, 236, .16);
+  --meer: #1c3247;
+  --sandhell: #2f2b20;
+  --hinweis: #2c333a;
+  --hinweis-gelb: #453414; --hinweis-gruen: #24381f;
+  --zu: #4c1f29; --zu-schrift: #ffb6c0;
+}
+/* Führer an der Küste: ohne Hintergrundkarte ist der Grund Meer. Am <html> steht dann data-kueste */
+:root:root:root:root[data-kueste] { --map-bg: var(--meer); }
+
+/* ---------- Seite: gemeinsame Kopfzeile, Sandband, darunter der Führer ---------- */
+:root { padding: 0; }
+body { display: flex; flex-direction: column; box-sizing: border-box; height: 100dvh; padding-top: env(safe-area-inset-top, 0px); background: var(--grund); font-size: 16px; line-height: 1.45; }
+.kopf, .band-kopf { flex: none; }
+.band-kopf { height: 16px; }
+.kopf .zurueck { display: none; }
+.app { flex: 1; min-height: 0; height: auto; grid-template-columns: minmax(370px, 440px) 1fr; }
+.panel { padding-left: var(--saeule); border-right: 0; background: var(--sand) url("muster/sand.svg"); }
+[data-schicht="nacht"] .panel { background-image: url("muster/nacht/sand.svg"); }
+.panel > * { background: var(--schild); }
+.detail { left: var(--saeule); }
+.pad { padding-left: 20px; padding-right: 20px; }
+#map p, .panel p, .pop p { max-width: none; }
+
+/* ---------- Kopf des Führers ---------- */
+.ptop { gap: 14px; padding-block: 18px 0; border-bottom: 2px solid var(--fg); }
+.eyebrow, .lbl, .gh, .rseg, .sec h3, .pop h5, .pop th, .geoleg summary, .geoleg .grp, .legend .ttl, .geoinfo .ttl,
+.basemap details > summary, .tubox .tuh, .tupart .exh, .dtype, .pop .stat .lvl {
+  font: 400 15.5px/1.3 var(--f-display); letter-spacing: 0; text-transform: none; color: var(--muted);
+}
+.panel .uplink { display: block; margin-bottom: 12px; color: var(--spiegelblau); text-decoration: underline; text-underline-offset: 3px; }
+:is(.titlerow, .head) .eyebrow:not(.uplink) { color: var(--rottext); }
+.ptop h1 { font: 700 31px/1.05 var(--f-display); letter-spacing: 0; }
+.iconbtn { width: 38px; height: 38px; border: 2px solid var(--fg); border-radius: 0; color: var(--fg); font: 700 20px/1 var(--f-display); }
+.iconbtn[aria-expanded="true"] { background: var(--fg); border-color: var(--fg); color: var(--grund); }
+.infobox { padding: 14px 16px; border: 0; border-left: 5px solid var(--sand); border-radius: 0; background: var(--sandhell); color: var(--fg); font-size: 16px; }
+
+/* ---------- Suche, Knöpfe, Reiter, Filter ---------- */
+.search input, select { border: 1.5px solid var(--fg); border-radius: 0; background: var(--schild); font: 400 16px var(--f-ui); }
+.search input { min-height: 44px; }
+select { min-height: 40px; }
+.btn, .links a, .toc button { min-height: 38px; padding: 7px 13px; border: 1.5px solid var(--fg); border-radius: 0; color: var(--fg); font: 700 16px/1.2 var(--f-display); }
+.links a { display: inline-flex; align-items: center; }
+.btn:hover, .links a:hover, .toc button:hover { background: var(--sand); color: #1b1b1b; }
+.btn.primary { background: var(--fg); border-color: var(--fg); color: var(--grund); }
+.fbtn[aria-expanded="true"] { background: var(--sand); color: #1b1b1b; border-color: var(--fg); }
+.fbadge { border-radius: 0; font-size: 14px; }
+.tabs { margin-inline: 0; gap: 24px; }
+.tabs button { flex: none; padding: 9px 0 10px; border-bottom-width: 4px; font: 400 18px/1.1 var(--f-display); color: var(--fg); }
+.tabs button[aria-selected="true"] { font-weight: 700; }
+.tabs .tn { font: 400 15px var(--f-display); }
+.fpanel { background: var(--sandhell); border-bottom: 2px solid var(--fg); }
+.chip, .achip { padding: 7px 10px; border: 1.5px solid var(--fg); border-radius: 0; background: var(--schild); font: 400 15px/1.1 var(--f-ui); }
+.chip .dot { width: 15px; height: 11px; border-radius: 0; box-shadow: none; }          /* Farbfeld wie in einer Legende */
+.chip .n { font: 400 14.5px var(--f-display); }
+.achip { background: var(--sand); color: #1b1b1b; }
+.achip b { color: inherit; }
+.search input:focus-visible, select:focus-visible, button:focus-visible, .chip:focus-visible, .item:focus-visible,
+.exc:focus-visible, .stop:focus-visible { outline: 3px solid var(--spiegelblau); outline-offset: -1px; }
+
+/* ---------- Kapitelverzeichnis ---------- */
+.vhead { padding-block: 14px 6px; font-size: 15px; }
+.vhead b { font: inherit; font-weight: 600; }
+.exl { padding: 0; }
+.exc { min-height: 64px; gap: 14px; padding: 9px 20px; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+.exc:hover, .exc:focus-visible { background: var(--accent-soft); }
+.exn { min-width: 42px; height: 34px; border-radius: 0; font: 700 18px/1 var(--f-display); }
+.exn.long { font: 700 15px/1 var(--f-display); }
+.ext { font: 700 19px/1.15 var(--f-display); }
+.exm { font-size: 14.5px; }
+.bar { height: 4px; border-radius: 0; }
+.chev { color: var(--fg); }
+
+/* ---------- Geöffnetes Kapitel: Stellen als Route ---------- */
+.exhead { gap: 12px; padding-block: 14px 18px; border-bottom: 2px solid var(--fg); }
+.linkbtn { color: var(--spiegelblau); font: 400 16px var(--f-ui); text-decoration: underline; text-underline-offset: 3px; }
+.exhrow .exn { min-width: 50px; height: 42px; border-radius: 0; font-size: 23px; }
+.exhead h2 { font: 700 27px/1.08 var(--f-display); }
+.exhead .ttl2 { font-size: 15.5px; }
+.exhead .btn + .btn { margin-left: 8px; }
+.exmeta { font: 400 15px/1.4 var(--f-ui); }
+.rseg { padding: 14px 20px 8px; background: var(--schild); color: var(--fg); font-weight: 700; font-size: 16px; }
+.stop { padding: 9px 20px; }
+.stop::before { left: 32px; background: repeating-linear-gradient(var(--rc) 0 5px, transparent 5px 9px); opacity: .7; }
+.stop .num { font: 700 14px/1 var(--f-display); }
+.stop .t { font: 600 16px/1.3 var(--f-ui); padding-top: 3px; }
+.stop .nr, .item .nr { padding-top: 5px; font: 400 15px var(--f-display); }
+.stop:hover { background: var(--accent-soft); }
+.stop[aria-current="true"], .item[aria-current="true"] { background: var(--sand); box-shadow: inset 5px 0 0 var(--accent); color: #1b1b1b; }
+.stop[aria-current="true"] .nr, .item[aria-current="true"] :is(.nr, .s) { color: #1b1b1b; }
+.stop[aria-current="true"] .num { box-shadow: 0 0 0 3px var(--sand); }
+.stop:hover .num.approx, .stop[aria-current="true"] .num.approx { box-shadow: inset 0 0 0 2px var(--c); }
+.item { padding: 9px 20px; }
+.item .dot { width: 13px; height: 13px; }
+.item .t { font: 600 16px/1.3 var(--f-ui); }
+.item .s, .item .s.snip, .stop .s.snip { font-size: 14.5px; }
+.tourhd { padding: 12px 20px 8px; background: var(--schild); font: 700 16px/1.3 var(--f-display); border-bottom: 1.5px solid var(--fg); }
+.tourhd .rn { font: 700 16px var(--f-display); }
+.tourhd .go { color: var(--spiegelblau); font: 400 14.5px var(--f-ui); }
+.count { font: 400 15.5px var(--f-ui); }
+.resbar { background: var(--schild); }
+.tag, .badge, .srcbadge { padding: 3px 6px; border: 0; border-radius: 0; background: var(--sandhell); color: var(--fg); font: 400 14px/1.1 var(--f-ui); letter-spacing: 0; text-transform: none; }
+.tag.shut { background: var(--zu); color: var(--zu-schrift); }
+mark { background: var(--sand); color: #1b1b1b; }
+.toggles, .toggles label, .nearrow, .swl { font-size: 15.5px; }
+
+/* ---------- Steckbrief ---------- */
+.dtop { border-bottom: 0; }
+.crumb { background: color-mix(in srgb, var(--c) 14%, var(--schild)); border-bottom: 0; font: 400 16px/1.3 var(--f-ui); padding-block: 10px; }
+.crumb .cn { height: 24px; min-width: 30px; border-radius: 0; font: 700 15px var(--f-display); vertical-align: -5px; }
+.crumb small { font-size: 15px; font-weight: 400; }
+.dbody { padding-block: 20px 36px; }
+.dtype { color: var(--fg); font-size: 16px; }
+.dtype .dot { width: 17px; height: 12px; border-radius: 0; }
+.dbody h2 { font: 700 32px/1.05 var(--f-display); margin: 10px 0 6px; }
+.alt { font-style: normal; }
+.place { font-size: 16px; }
+.notice { padding: 12px 14px; border-left: 5px solid #8b9092; border-radius: 0; background: var(--hinweis); font-size: 15.5px; }
+.notice.volc, .notice.mine { background: var(--hinweis-gelb); border-left-color: #d98f00; }
+.notice.volc.ok { background: var(--hinweis-gruen); border-left-color: var(--boden); }
+.notice.volc b { font: 700 18px/1.25 var(--f-display); }
+.sec { margin-top: 28px; }
+.sec h3 { padding-bottom: 6px; border-bottom: 1.5px solid var(--fg); color: var(--fg); font: 700 20px/1.2 var(--f-display); }
+.prose { font: 400 17px/1.55 var(--f-ui); }
+.prose.quote { padding: 2px 0 2px 16px; border-left: 5px solid var(--sand); font-style: normal; }   /* Originaltext des Führers */
+.prose.hint { font-size: 15.5px; }
+dl.kv { font-size: 16px; gap: 7px 14px; }
+.mono { font: inherit; font-variant-numeric: tabular-nums; }
+.official, .tubox { border: 1.5px solid var(--fg); border-radius: 0; background: var(--schild); }
+.official:hover { background: var(--accent-soft); filter: none; }
+.official b { font: 700 18px/1.2 var(--f-display); color: var(--spiegelblau); }
+.official span, .gsub { font-size: 14.5px; }
+.official i { color: var(--fg); }
+.tubox { padding: 16px; }
+.tubox p { font-size: 16px; }
+.tubox .tuh { color: var(--fg); font-weight: 700; font-size: 18px; }
+.tustrip button, .tustrip img, .tufig, .tufig img, .lbimg img { border-radius: 0; }
+.tufig span { font-size: 14.5px; }
+.tufig small, .lbcap small { font: 400 14px/1.35 var(--f-ui); }
+.notice a, .pop a, .infobox a, .dbody a:not(.official):not(.links a), .geoinfo details.gdesc summary { color: var(--spiegelblau); }
+
+/* ---------- Lesefenster: Originaltext, Begriffe, Methode ---------- */
+.pop { background: rgba(27, 27, 27, .55); }
+.pop-card { gap: 16px; padding: 22px 28px 28px; border: 2.5px solid var(--fg); border-radius: 0; box-shadow: none; }
+.pop h4 { font: 700 30px/1.08 var(--f-display); }
+.pop h5 { color: var(--fg); font: 700 20px/1.2 var(--f-display); }
+.pop p, .pop ul, .tupart p, .tupart > div > p, .pop blockquote { font: 400 17px/1.6 var(--f-ui); max-width: 68ch !important; }
+.pop blockquote { border-left: 5px solid var(--sand); }
+.tupart blockquote { padding-left: 16px; border-left: 5px solid var(--sand); }
+.tupart h6, .tupart > div > h6 { font: 700 19px/1.25 var(--f-display); }
+.tupart p.cap { font: 400 15.5px/1.5 var(--f-ui); }
+.tupart p.meta, .tupart p.tech, .pop .fn, .pop .src { font: 400 15px/1.5 var(--f-ui); }
+.pop-card.wide { width: min(800px, 100%); }
+.tupart .sumtext, .tupart .hl { border-radius: 0; background: var(--sandhell); }
+.pop .gloss, .pop .stat { border-radius: 0; }
+.pop td, .pop td:first-child { font: 400 16px/1.45 var(--f-ui); }
+.pop th { color: var(--fg); font-weight: 700; }
+
+/* ---------- Karte: Schilder statt schwebender Kästchen ---------- */
+.leaflet-container { font-family: var(--f-ui); font-size: 14.5px; }
+.leaflet-container a { color: var(--spiegelblau); }
+.leaflet-bar, .mapbox { border: 2.5px solid var(--fg); border-radius: 0; box-shadow: none; }
+.leaflet-bar a, .leaflet-bar a:hover { width: 40px; height: 40px; line-height: 40px; color: var(--fg); }
+.leaflet-bar a:hover { background: var(--sand); color: #1b1b1b; }
+.leaflet-control-zoom-in, .leaflet-control-zoom-out { font: 400 24px/40px var(--f-display) !important; }
+.leaflet-tooltip { padding: 6px 10px; border: 2px solid var(--fg); border-radius: 0; box-shadow: none; font: 700 17px/1.2 var(--f-display); }
+.leaflet-tooltip small { font: 400 14px/1.3 var(--f-ui); }
+.leaflet-control-scale-line { background: var(--schild); border-color: var(--fg); font: 400 14px var(--f-display); }
+.leaflet-control-attribution { border-radius: 0; font-size: 12px; }
+.basemap { padding: 12px; }
+.basemap .lbl { margin-bottom: 4px; color: var(--fg); }
+.basemap details > summary, .legend .ttl, .legend details > summary, .geoleg summary { letter-spacing: 0; text-transform: none; color: var(--fg); font: 700 17px/1.2 var(--f-display); }
+.seg { gap: 0; }
+.seg button { min-width: 0; hyphens: auto; overflow-wrap: break-word; margin: 0 -1.5px -1.5px 0; padding: 8px 4px; border: 1.5px solid var(--fg); border-radius: 0; font: 400 15px/1.1 var(--f-ui); }
+.seg button[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--grund); }
+.seg.seg3c button, .seg.seg4 button { padding: 8px 2px; font-size: 13.5px; }
+.seg button:not([aria-pressed="true"]):hover { background: var(--sand); color: #1b1b1b; }
+.basemap .note, .basemap label, .basemap .oprow { font-size: 14px; }
+/* alle Kästen rechts gleich breit */
+@media (min-width: 761px) { .basemap, .legend, .geoleg { width: 268px; max-width: 268px; } }
+.legend { padding: 12px 14px; font-size: 14.5px; }
+/* lange Legenden rollen, statt das Bedienfeld darüber zu verdecken */
+.legend { max-height: max(120px, min(38vh, calc(100dvh - 490px))); overflow: auto; scrollbar-width: thin; }
+.legend .row { padding: 2px 0; line-height: 1.25; }
+.legend .sw:not(.ring) { width: 17px; height: 12px; border-radius: 0; box-shadow: none; }
+.legend .n { font: 400 15px var(--f-display); }
+.geoinfo { font-size: 14.5px; }
+.geoinfo .gi b { font: 700 17px/1.2 var(--f-display); }
+.geoinfo .gi small, .geoleg .row { font-size: 14px; }
+.sq { border-radius: 0; }
+.city { font: 700 14px/1 var(--f-display); text-shadow: 0 0 3px var(--halo), 0 0 3px var(--halo), 0 0 2px var(--halo); }
+.city.t1 { font-size: 17px; letter-spacing: 0; text-transform: none; }
+.city.t2 { font-size: 15px; }
+.city.peak { font-style: normal; font-weight: 400; }
+.numicon span { font: 700 13px/1 var(--f-display); }
+
+@media (max-height: 560px) { .legend { display: none; } }     /* Handy im Querformat: Platz für die Karte */
+
+/* ---------- Umfangreiche Einzelteile mancher Führer ---------- */
+.chain, .gkv small, .gx small, .hgbtn span, .langnote, .lnote, .also, .nxlist .d, .reflist, .bdlg-foot, .distline, .locmsg, .dist { font: 400 14.5px/1.4 var(--f-ui); }
+.dist { font-size: 14px; }
+.hgbtn b, .bdlg-head h4 { font: 700 20px/1.2 var(--f-display); }
+.hgtext p, .bdlg-body p, .tupart p.lst, .tupart > div > p.lst { font: 400 17px/1.6 var(--f-ui); }
+.exlist .exh, .bdlg-body .pgmark, .tupart .exh .new { font: 400 15px/1.3 var(--f-display); letter-spacing: 0; text-transform: none; }
+.unitbadge { padding: 5px 9px; border: 1.5px solid var(--fg); border-radius: 0; font: 400 15px/1.2 var(--f-ui); }
+.unitbadge i { width: 15px; height: 11px; border-radius: 0; }
+.exc.cnt .exn { font: 700 15px var(--f-display); min-width: 42px; }
+dialog.bdlg { border: 2.5px solid var(--fg); border-radius: 0; box-shadow: none; }
+dialog.bdlg::backdrop { background: rgba(27, 27, 27, .55); }
+.townlbl { font: 700 14px/1 var(--f-display); text-shadow: 0 0 3px var(--halo), 0 0 3px var(--halo), 0 0 2px var(--halo); }
+
+/* ---------- Nachtschicht: Hintergrundkarten und Bilder dämpfen ---------- */
+[data-schicht="nacht"] #map img.leaflet-tile[src*="light_all"] { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.88); }
+[data-schicht="nacht"] #map img.leaflet-tile[src*="opentopomap"] { filter: brightness(.72) saturate(.85); }
+[data-schicht="nacht"] #map img.leaflet-tile[src*="arcgisonline"] { filter: brightness(.85); }
+[data-schicht="nacht"] :is(.tustrip, .tufig, .dbody, .pop, .lbimg) img { filter: brightness(.9); }
+
+/* ---------- Kleine Fenster: Kopfzeile ohne Bildmarken ---------- */
+@media (max-width: 900px) {
+  .kopf { flex-wrap: nowrap; gap: 4px 20px; padding: 2px 16px; }
+  .logos a:not(.name) { display: none; }
+  .logos .name { margin: 0; min-height: 44px; white-space: nowrap; }
+  .kopf .menue { flex-wrap: nowrap; gap: 18px; margin-left: auto; font-size: 16.5px; white-space: nowrap; }
+  .menue i { display: none; }
+  .schichtknopf { position: static; border: 0; }
+}
+
+/* ---------- Handy: schmale Kopfzeile, die Liste ist ein Blatt über der Karte ---------- */
+@media (max-width: 760px) {
+  .kopf .menue { display: none; }
+  .kopf .zurueck { display: flex; align-items: center; min-height: 44px; margin-left: auto; font-size: 16px; }
+  .band-kopf { height: 10px; }
+  .panel .uplink { display: none; }
+  .panel { padding-left: max(14px, env(safe-area-inset-left, 0px)); border-radius: 0; border-top: 2.5px solid var(--fg); box-shadow: none; }
+  .detail { left: max(14px, env(safe-area-inset-left, 0px)); }
+  .pad { padding-left: 16px; padding-right: 16px; }
+  .ptop { padding-top: 0; gap: 10px; }
+  .ptop h1 { font-size: 24px; }
+  .grab span { width: 46px; border-radius: 0; background: var(--fg); }
+  .exc, .stop, .item, .rseg, .tourhd { padding-left: 16px; padding-right: 16px; }
+  .stop::before { left: 28px; }
+  .tabs button { font-size: 17px; }
+  .basemap { width: 214px; padding: 9px 11px; }
+  .dbody h2 { font-size: 28px; }
+  .pop-card { padding: 18px 18px 22px; }
+}

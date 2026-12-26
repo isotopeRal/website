@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-kueste>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,9 +7,8 @@
 <title>Der Mecklenburg-Führer von 1899 heute</title>
 <meta name="claude:search" content="Der Mecklenburg-Führer von 1899 heute: ein historischer geologischer Exkursionsführer (E. Geinitz · Geologischer Führer durch Mecklenburg · 1899) als interaktive Karte. Links ein Inhaltsverzeichnis der Exkursionen, die sich als nummerierte Route auf der Karte öffnen, eine Liste aller Stellen mit Suche und Filtern und Steckbriefe mit heutigem Zustand und Originaltext.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<script src="../../design/ansicht.js"></script>
+<link rel="stylesheet" href="../../design/schichten.css">
 <style>
 /* Layout: wie Begers und Becks Führer und die Geotopkarte Sachsen – links ein Karteikarten-Panel (Filter, Liste, Steckbrief), rechts die Karte; auf dem Handy untereinander. */
 :root{
@@ -549,8 +548,11 @@ dl.kv dd small.gsub{display:block;color:var(--muted);font-size:12px;margin-top:2
 .legend.aside{display:none}
 .geoleg .note{font-size:11.5px;color:var(--muted);margin:6px 0 0;line-height:1.35}
 </style>
+<link rel="stylesheet" href="../../design/fuehrer.css">
 </head>
 <body>
+<!-- KOPF:sand -->
+<div class="sand band-kopf"></div>
 <div class="app">
   <aside class="panel" id="panel" aria-label="Exkursionen und Lokalitäten">
     <div class="grab" id="grab" role="button" tabindex="0" aria-label="Liste größer oder kleiner ziehen"><span></span></div>

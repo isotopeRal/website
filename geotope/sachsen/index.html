@@ -6,9 +6,8 @@
 <title>Geotope Sachsen</title>
 <meta name="claude:search" content="Geotope in Sachsen: interaktive Karte der Geotope des LfULG-Katasters mit Steckbriefen, dazu Becks geologischer Wegweiser 1897 und Begers Lausitz-Führer 1914 und Credners Führer durch das Granulitgebirge 1880 als Routen. Links ein Inhaltsverzeichnis nach geologischer Region und nach den historischen Touren, eine Liste aller Geotope mit Suche und Filtern.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<script src="../../design/ansicht.js"></script>
+<link rel="stylesheet" href="../../design/schichten.css">
 <style>
 /* Layout: Kartenwerkstatt – links ein Karteikarten-Panel (Filter, Liste, Steckbrief), rechts die Karte; auf dem Handy untereinander. */
 :root{
@@ -470,10 +469,13 @@ mark{background:color-mix(in srgb,var(--warn) 32%,transparent);color:inherit;bor
 .exc.cnt .exn{font:700 12px var(--f-mono);min-width:38px}
 .sblist .item.off{opacity:.38}
 </style>
+<link rel="stylesheet" href="../../design/fuehrer.css">
 </head>
 <body>
 
 
+<!-- KOPF:sand -->
+<div class="sand band-kopf"></div>
 <div class="app">
   <aside class="panel" id="panel" aria-label="Geotope, Touren und Lokalitäten">
     <div class="grab" id="grab" role="button" tabindex="0" aria-label="Liste größer oder kleiner ziehen"><span></span></div>
