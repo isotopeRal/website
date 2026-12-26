@@ -12,6 +12,7 @@ import html
 import re
 import shutil
 import sys
+import unicodedata
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -27,12 +28,20 @@ KLEIN = 720                # Breite der Vorschaubilder in Pixel
 EMOJI = re.compile(
     "[\U0001F000-\U0001FBFF\u2600-\u27BF\u231A\u231B\u23E9-\u23FA\u2B05-\u2B55\uFE0F\u200D\u20E3]+"
 )
+# Fette/kursive „Schriften“ aus LinkedIn-Generatoren (𝗙𝗮𝘇𝗶𝘁). ¹³C, CO₂ und Ähnliches gehören nicht dazu.
+ZIERSCHRIFT = re.compile("[\U0001D400-\U0001D7FF]+")
 NUR_HASHTAGS = re.compile(r"(#[^\W\d]\w*[\s,.]*)+")
 
 
 # --------------------------------------------------------------------------- #
 # Einlesen
 # --------------------------------------------------------------------------- #
+def normale_schrift(t: str) -> str:
+    """𝗙𝗮𝘇𝗶𝘁 → Fazit: Zierbuchstaben werden normale Buchstaben, auch mit Umlautpunkten."""
+    t = ZIERSCHRIFT.sub(lambda m: unicodedata.normalize("NFKC", m.group(0)), t)
+    return unicodedata.normalize("NFC", t)
+
+
 class Beitrag:
     """Ein Beitrag: Kopfzeilen („titel: …“) und der Text darunter."""
 
@@ -41,6 +50,7 @@ class Beitrag:
     def __init__(self, datei: Path):
         self.datei = datei
         roh = datei.read_text(encoding="utf-8").replace("\r\n", "\n")
+        roh = normale_schrift(roh)
         teile = re.split(r"^---\s*$", roh, maxsplit=1, flags=re.M)
         if len(teile) != 2:
             sys.exit(f"lunedi/beitraege/{datei.name}: Zeile „---“ zwischen Kopf und Text fehlt")
@@ -52,10 +62,11 @@ class Beitrag:
         fehlt = [f for f in self.PFLICHT if not self.kopf.get(f)]
         if fehlt:
             sys.exit(f"lunedi/beitraege/{datei.name}: Angabe fehlt: {', '.join(fehlt)}")
-        self.text = teile[1].strip()
+        # Eine Zwischenüberschrift ist immer nur eine Zeile, auch wenn die Leerzeile davor oder danach fehlt
+        self.text = re.sub(r"^(## [^\n]*)$", r"\n\1\n", teile[1], flags=re.M).strip()
 
         self.nummer = self.kopf.get("nummer", "")
-        self.titel = self.kopf["titel"]
+        self.titel = saeubern(self.kopf["titel"])
         self.thema = self.kopf["thema"]
         self.datum = self.kopf.get("datum", "")
         self.bild = self.kopf.get("bild", "")

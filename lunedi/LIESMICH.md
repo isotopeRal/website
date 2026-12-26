@@ -30,11 +30,12 @@ Nächster Absatz mit **fetten Wörtern** und einem [Link](https://www.beispiel.d
 [Bildunterschrift in eckigen Klammern]
 ```
 
-Absätze trennt eine Leerzeile.
+Absätze trennt eine Leerzeile. Vor und nach einer Zwischenüberschrift darf sie fehlen.
 
 ## Gut zu wissen
 
 - **Emojis und Hashtags** dürfen im Text bleiben. Die Website blendet sie aus: aus „#Lausitz“ wird im Satz „Lausitz“, reine Hashtag-Zeilen entfallen. Umschalten lässt sich das oben in `optimize/lunedi.py`.
+- **Fettschrift aus LinkedIn-Generatoren** (𝗙𝗮𝘇𝗶𝘁) wird automatisch zu normaler Schrift. Überschriften sind auf der Website von allein fett.
 - **„#55“** im Text wird automatisch zum Link auf Beitrag 55.
 - **`thema`** muss genau so in `themen.txt` stehen. Dort legst du auch neue Themen, ihre Reihenfolge und ihr Bild fest.
 - **`bildart: breit`** zeigt das Bild als Panorama über die ganze Breite. Gut für Landschaftsfotos, nicht für Diagramme.
