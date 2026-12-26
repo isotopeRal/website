@@ -37,6 +37,10 @@ Am einfachsten einen bestehenden Führer kopieren. Wichtig sind vier Stellen in 
 
 Art- und Kapitelfarben (`--c-…`, `--r1` …) stehen weiter im Führer selbst, für die Nachtschicht unter `:root[data-theme="dark"]`.
 
+## MinGuru
+
+Die App [MinGuru](https://github.com/isotopeRal/MinGuru) liegt in einem eigenen Repo, lädt aber `ansicht.js`, `schichten.css`, Schriften, Muster und Logos von hier. Änderungen an Farben und Schriften wirken deshalb auch dort. Diese Dateien bitte nicht umbenennen. Die Kopfzeile steht in MinGuru noch einmal (`quellen/template.html`); bei einem neuen Menüpunkt dort nachziehen.
+
 ## Nicepage
 
 Die Website braucht Nicepage nicht mehr. Bitte keinen Nicepage-Export mehr hochladen, er würde die neuen Seiten überschreiben.
