@@ -29,9 +29,11 @@ def kopf_und_fuss(site: Path, wurzel: str, aktiv: str) -> dict:
 
 
 def einsetzen(site: Path) -> None:
-    """Ersetzt die Platzhalter in den Seiten im Hauptordner und in geotope/index.html."""
+    """Ersetzt die Platzhalter in den Seiten im Hauptordner, in geotope/index.html und in den einzelnen Führern."""
     n = 0
-    for seite, wurzel in [(p, "./") for p in site.glob("*.html")] + [(site / "geotope" / "index.html", "../")]:
+    seiten = [(p, "./") for p in site.glob("*.html")] + [(site / "geotope" / "index.html", "../")]
+    seiten += [(p, "../../") for p in site.glob("geotope/*/index.html")]
+    for seite, wurzel in seiten:
         if not seite.exists():
             continue
         s = seite.read_text(encoding="utf-8")
@@ -39,6 +41,8 @@ def einsetzen(site: Path) -> None:
             r"<!-- (KOPF|FUSS):(\w+) -->",
             lambda m: kopf_und_fuss(site, wurzel, m.group(2))[m.group(1).lower()].strip(), s,
         )
+        if wurzel == "../../":                         # Führer: am Handy steht statt des Menüs der Weg zurück zur Übersicht
+            neu = neu.replace("</header>", '  <a class="zurueck" href="../">← Alle Führer</a>\n</header>', 1)
         if neu != s:
             seite.write_text(neu, encoding="utf-8")
             n += 1

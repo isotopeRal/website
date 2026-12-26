@@ -20,6 +20,12 @@
   --grau: #4a4e51;         /* Bildzeilen */
   --wegrot: #c9304a;       /* zeigt, wo man gerade ist */
   --spiegelblau: #14598c;  /* Links und Wasser */
+  --linkzeiger: #0b3f63;   /* Link unter der Maus */
+  --rottext: #b3243e;      /* kleine rote Schrift */
+  --knopfrot: #b3243e;
+  --schild: #ffffff;       /* Schilder und Fenster über einer Karte */
+  --zeiger: #fdeccb;       /* Listeneintrag unter der Maus */
+  --linie: #c9cccd;        /* feine Trennlinien */
 
   --boden: #7db85c;
   --sand: #f6b63c;
@@ -27,6 +33,7 @@
   --floez: #1d1816;
   --wasser: #7dbbe3;
   --granit: #ec6a78;
+  --floezstrich: #4a3d36; --kippe: #d9b88a; --laub: #4e8a3e;   /* nur in der Zeichnung der Startseite */
 
   --din: "D-DIN", "DIN Alternate", Bahnschrift, "Arial Narrow", sans-serif;
   --text: "Fira Sans", "Segoe UI", system-ui, sans-serif;
@@ -35,6 +42,33 @@
   --rand: clamp(20px, 4.5vw, 64px);     /* Abstand von Säule und rechtem Rand zum Inhalt */
   --luft: clamp(56px, 7vw, 104px);      /* Abstand oben und unten in jedem Abschnitt */
 }
+
+/* ---------- Nachtschicht: dunkle Ansicht (Umschalter in ansicht.js) ----------
+   Der Grund ist Nachtblau, das Flöz bleibt die dunkelste Schicht. */
+:root { color-scheme: light; }
+:root[data-schicht="nacht"] {
+  color-scheme: dark;
+  --grund: #171c21;
+  --tinte: #eeece4;
+  --grau: #b3b8ba;
+  --wegrot: #f0566d;
+  --spiegelblau: #8cc6ec;
+  --linkzeiger: #c3e2f7;
+  --rottext: #ff8c9a;
+  --knopfrot: #c9304a;
+  --schild: #20262c;
+  --zeiger: #323226;
+  --linie: #3d454c;
+  --boden: #629e45;
+  --sand: #dd9c26;
+  --ton: #7f67ab;
+  --floez: #0b0908;
+  --wasser: #4d97c8;
+  --granit: #d2505f;
+  --floezstrich: #55473d; --kippe: #8d7450; --laub: #3d6e31;
+}
+.nur-nacht, [data-schicht="nacht"] .nur-tag { display: none; }
+[data-schicht="nacht"] .nur-nacht { display: revert; }
 
 /* ---------- Grundlagen ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -48,7 +82,7 @@ body {
 }
 img { display: block; max-width: 100%; height: auto; }
 a { color: var(--spiegelblau); }
-a:hover { color: #0b3f63; }
+a:hover { color: var(--linkzeiger); }
 a:focus-visible { outline: 3px solid var(--spiegelblau); outline-offset: 3px; }
 h1, h2, h3 { margin: 0; font-family: var(--din); font-weight: 700; text-wrap: balance; }
 h1 { font-size: clamp(50px, 9.2vw, 132px); line-height: .96; letter-spacing: -.015em; }
@@ -64,6 +98,12 @@ strong { font-weight: 600; }
 .floez  { background: var(--floez)  url("muster/floez.svg"); }
 .wasser { background: var(--wasser) url("muster/wasser.svg"); }
 .granit { background: var(--granit) url("muster/granit.svg"); }
+[data-schicht="nacht"] .boden { background-image: url("muster/nacht/boden.svg"); }
+[data-schicht="nacht"] .sand { background-image: url("muster/nacht/sand.svg"); }
+[data-schicht="nacht"] .ton { background-image: url("muster/nacht/ton.svg"); }
+[data-schicht="nacht"] .floez { background-image: url("muster/nacht/floez.svg"); }
+[data-schicht="nacht"] .wasser { background-image: url("muster/nacht/wasser.svg"); }
+[data-schicht="nacht"] .granit { background-image: url("muster/nacht/granit.svg"); }
 
 /* Waagerechtes Band: dünn als Trennschicht, höher unter der Kopfzeile einer Unterseite */
 .band { height: 22px; }
@@ -92,6 +132,19 @@ strong { font-weight: 600; }
 .menue i { flex: none; width: 22px; height: 14px; border: 1px solid var(--tinte); }   /* Farbfeld wie in einer Legende */
 .menue [aria-current="page"] { font-weight: 700; box-shadow: inset 0 -4px 0 var(--wegrot); }
 
+/* Umschalter Tagschicht/Nachtschicht */
+.schichtknopf { display: flex; align-items: center; gap: 9px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--tinte); background: none; color: var(--tinte); font: 400 17px/1.2 var(--din); cursor: pointer; }
+.schichtknopf:hover { background: var(--tinte); color: var(--grund); }
+.schichtknopf:focus-visible { outline: 3px solid var(--spiegelblau); outline-offset: 3px; }
+.schichtknopf svg { flex: none; width: 20px; height: 20px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.kopf .menue { margin-left: auto; }
+@media (max-width: 1360px) { .schichtknopf { justify-content: center; padding: 0; } .schichtknopf span { display: none; } }
+@media (max-width: 860px) {
+  .kopf { position: relative; }
+  .kopf .menue { margin-left: 0; }
+  .schichtknopf { position: absolute; right: var(--rand); top: 14px; }
+}
+
 /* ---------- Startseite: Titel und Schnitt durch den Tagebau ---------- */
 .titel { padding: clamp(36px, 5vw, 72px) var(--rand) 0 calc(var(--saeule) + var(--rand)); }
 .titel p { margin: 18px 0 0; font-size: clamp(20px, 2vw, 28px); line-height: 1.35; }
@@ -108,6 +161,7 @@ strong { font-weight: 600; }
 .schnitt nav a { position: absolute; left: 0; padding: 8px 12px 10px; text-decoration: none; }
 .schnitt nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
 /* Lage der Schilder: Höhe der jeweiligen Schicht in der Zeichnung */
+.schnitt { --lampe: #ffdf94; }
 .s-boden  { top: 108px; background: var(--boden);  color: #14300a; }
 .s-sand   { top: 172px; background: var(--sand);   color: #2e1e00; }
 .s-floez  { top: 274px; background: var(--floez);  color: #ffffff; }
@@ -138,20 +192,22 @@ figure + figure { margin-top: 24px; }
   min-height: 48px;
   padding: 0 22px;
   background: var(--tinte);
-  color: #ffffff;
+  color: var(--grund);
   font: 700 19px/1.2 var(--din);
   text-decoration: none;
 }
-.knopf:hover { color: #ffffff; text-decoration: underline; text-underline-offset: 4px; }
-.knopf.hell, .knopf.hell:hover { background: #ffffff; color: var(--tinte); }
-.knopf.gelb, .knopf.gelb:hover { background: var(--sand); color: var(--tinte); }
-.knopf.rot { background: #b3243e; }
+.knopf:hover { color: var(--grund); text-decoration: underline; text-underline-offset: 4px; }
+.knopf.hell, .knopf.hell:hover { background: #ffffff; color: #1b1b1b; }
+.knopf.gelb, .knopf.gelb:hover { background: var(--sand); color: #1b1b1b; }
+.knopf.rot, .knopf.rot:hover { background: var(--knopfrot); color: #ffffff; }
 
 /* ---------- Karte der geologischen Führer ---------- */
 .fuehrerkarte { position: relative; display: block; overflow: hidden; aspect-ratio: 1; background: #b7d3e6; }
+[data-schicht="nacht"] .fuehrerkarte { background: #192635; }
 .fuehrerkarte img { position: absolute; left: -47.62%; top: -12.5%; width: 185.71%; max-width: none; }
 .fuehrerkarte svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fuehrerkarte path { fill: var(--sand); fill-opacity: .88; stroke: var(--tinte); stroke-width: 1.3; stroke-linejoin: round; }
+[data-schicht="nacht"] .fuehrerkarte path { stroke: #ffe0a3; }
 .fuehrerkarte:hover path { fill-opacity: 1; }
 
 /* ---------- Lignite-Lunedi: Beitragskarten ---------- */
@@ -266,7 +322,7 @@ figure + figure { margin-top: 24px; }
 @media (min-width: 601px) { .frage h1 { font-size: clamp(38px, 5.2vw, 76px); } }
 .zwei.oben { align-items: flex-start; }
 .anschluss { padding-top: clamp(24px, 3vw, 40px); }        /* Abschnitt derselben Schicht: weniger Luft oben */
-.quelle { font-size: 17px; color: #3f4447; }
+.quelle { font-size: 17px; color: var(--grau); }
 .quelle a, .literatur a { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }   /* DOI nicht umbrechen */
 .diagramm img { max-width: min(440px, 100%); }
 
@@ -286,4 +342,11 @@ figure + figure { margin-top: 24px; }
 .literatur { margin: 0; padding: 0; list-style: none; }
 .literatur li { max-width: 62ch; margin-bottom: 18px; font-size: 17px; line-height: 1.45; }
 
+/* ---------- Nachtschicht: Fotos etwas gedämpft, Diagramme auf heller Unterlage ---------- */
+[data-schicht="nacht"] :is(.zwei, .beitraege, .laeufe, .panorama, .lesen, .thema, .neuester, .filme, .vorstellung) img { filter: brightness(.88); }
+[data-schicht="nacht"] :is(.publikationen, .diagramm) img { padding: 10px; background: #ffffff; filter: brightness(.9); }
+[data-schicht="nacht"] .publikationen img { width: auto; justify-self: start; }
+@media (max-width: 760px) { .mond { transform: translateX(-395px); } }   /* sonst stünde er am Handy außerhalb des Bildes */
+
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

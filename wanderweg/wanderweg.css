@@ -8,10 +8,19 @@
   --ww-contour-index: rgba(150, 98, 40, .7);
   --ww-water: var(--spiegelblau);            /* Uferlinie, Gewässernamen */
   --ww-trail: var(--wegrot);                 /* Wanderweg, Wegmarke */
-  --ww-panel: #ffffff;                       /* Detailfenster */
+  --ww-panel: var(--schild);                 /* Detailfenster */
+  --ww-tinte: 27, 27, 27;                    /* feine Linien auf der Karte */
+  --ww-saum: 255, 255, 255;                  /* heller Saum unter dem Weg */
   position: relative;
   scroll-margin-top: 12px;
   background: var(--ww-ground);
+}
+[data-schicht="nacht"] .ww {
+  --ww-ground: #2c2e2a;
+  --ww-contour: rgba(201, 164, 112, .28);
+  --ww-contour-index: rgba(201, 164, 112, .55);
+  --ww-tinte: 236, 235, 229;
+  --ww-saum: 20, 21, 19;
 }
 .ww [hidden] { display: none !important; }
 
@@ -29,8 +38,8 @@
 .ww-map__tint, .ww-map__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ww-map__svg { overflow: visible; }
 
-.ww-label { font-family: var(--din); fill: #3f4447; font-size: 16px; letter-spacing: .02em; }
-.ww-label--region { font-size: 20px; letter-spacing: .3em; text-transform: uppercase; fill: rgba(27, 27, 27, .62); }
+.ww-label { font-family: var(--din); fill: var(--grau); font-size: 16px; letter-spacing: .02em; }
+.ww-label--region { font-size: 20px; letter-spacing: .3em; text-transform: uppercase; fill: rgba(var(--ww-tinte), .62); }
 .ww-label--water { fill: var(--ww-water); letter-spacing: .06em; }
 .ww-label--peak { font-size: 15px; }
 .ww-label--year { font-size: 15px; font-variant-numeric: tabular-nums; }
@@ -60,7 +69,7 @@
   width: 100%;
   height: auto;
   overflow: visible;
-  fill: #ffffff;
+  fill: var(--schild);
   stroke: var(--tinte);
   stroke-width: 1.6;
   stroke-linecap: round;
@@ -71,16 +80,16 @@
 .ww-vig .a { fill: var(--wegrot); stroke: none; }
 .ww-vig .w { fill: none; stroke: var(--spiegelblau); }
 .ww-vig .k { fill: var(--floez); }
-.ww-vig .p { fill: #ffffff; }
+.ww-vig .p { fill: var(--schild); }
 .ww-vig text { stroke: none; fill: var(--tinte); }
 
-.ww-sign { display: grid; gap: 1px; max-width: 100%; background: #ffffff; text-align: left; }
+.ww-sign { display: grid; gap: 1px; max-width: 100%; background: var(--schild); text-align: left; }
 .ww-sign--beruf { padding: 8px 14px 10px; border: 2.5px solid var(--tinte); }
 .ww-sign--ausbildung { padding: 5px 11px 7px; border: 6px double var(--tinte); }
-.ww-st:hover .ww-sign { background: #fff6dd; }
-.ww-sign__years { font: 400 16px/1.3 var(--din); color: #b3243e; font-variant-numeric: tabular-nums; }
+.ww-st:hover .ww-sign { background: var(--zeiger); }
+.ww-sign__years { font: 400 16px/1.3 var(--din); color: var(--rottext); font-variant-numeric: tabular-nums; }
 .ww-sign__title { font: 700 19px/1.15 var(--din); hyphens: auto; overflow-wrap: break-word; }
-.ww-sign__place { margin-top: 2px; font-size: 14.5px; line-height: 1.3; color: #3f4447; }
+.ww-sign__place { margin-top: 2px; font-size: 14.5px; line-height: 1.3; color: var(--grau); }
 
 /* Startnummern der Läufe */
 .ww-bib {
@@ -90,19 +99,19 @@
   padding: 4px 5px 1px;
   border: 1.5px solid var(--tinte);
   border-top: 6px solid var(--wegrot);
-  background: #ffffff;
+  background: var(--schild);
   color: var(--tinte);
   font: 700 15px/1.1 var(--din);
   text-align: center;
   cursor: pointer;
   transform: translate(-50%, -50%);
 }
-.ww-bib:hover { background: #fff6dd; }
+.ww-bib:hover { background: var(--zeiger); }
 
 /* „Hier stehe ich heute“ */
 .ww-today { position: absolute; z-index: 3; display: flex; align-items: center; gap: 12px; transform: translate(-30px, -50%); }
 .ww-today img { width: 64px; height: 64px; border: 4px solid var(--wegrot); border-radius: 50%; object-fit: cover; }
-.ww-today span { padding: 4px 10px; background: #ffffff; font: 700 19px/1.2 var(--din); }
+.ww-today span { padding: 4px 10px; background: var(--schild); font: 700 19px/1.2 var(--din); }
 
 /* ---------- Detailfenster ---------- */
 .ww-dlg {
@@ -117,7 +126,7 @@
   overflow: auto;
   overscroll-behavior: contain;
   border: 2.5px solid var(--tinte);
-  background: #ffffff;
+  background: var(--schild);
   color: var(--tinte);
 }
 .ww-dlg::backdrop { background: rgba(27, 27, 27, .55); }
@@ -129,25 +138,25 @@
   align-items: center;
   gap: 6px;
   padding: 8px 8px 8px 28px;
-  background: #ffffff;
+  background: var(--schild);
   border-bottom: 2px solid var(--tinte);
   font: 400 17px/1.3 var(--din);
 }
 .ww-dlg__bar span { flex: 1; min-width: 0; }
 .ww-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--tinte); font: 400 22px/1 var(--text); cursor: pointer; }
-.ww-btn:hover { background: var(--boden); }
+.ww-btn:hover { background: var(--boden); color: #1b1b1b; }
 .ww-btn:focus-visible { outline: 3px solid var(--spiegelblau); outline-offset: -3px; }
 .ww-btn[disabled] { opacity: .35; cursor: default; }
 .ww-dlg__body { padding: 24px 28px 32px; }
-.ww-dlg__years { margin: 0; font: 400 19px/1.3 var(--din); color: #b3243e; }
+.ww-dlg__years { margin: 0; font: 400 19px/1.3 var(--din); color: var(--rottext); }
 .ww-dlg h3 { margin: 2px 0 4px; font-size: clamp(26px, 4vw, 36px); line-height: 1.1; }
-.ww-dlg__place { margin: 0 0 18px; color: #3f4447; }
+.ww-dlg__place { margin: 0 0 18px; color: var(--grau); }
 .ww-dlg h4 { margin: 26px 0 8px; font: 700 22px/1.2 var(--din); text-wrap: balance; }
 .ww-dlg p { max-width: 68ch; margin: 0 0 12px; }
 .ww-dlg__body > p { font-size: 17px; }
 .ww-dlg .ww-dlg__years { font-size: 19px; }
 .ww-gallery { display: flex; gap: 10px; margin: 0 -28px 8px; padding: 0 28px 8px; overflow-x: auto; scroll-snap-type: x proximity; }
-.ww-gallery img { flex: none; width: auto; height: 220px; max-width: 85%; object-fit: cover; scroll-snap-align: center; background: #ffffff; }
+.ww-gallery img { flex: none; width: auto; height: 220px; max-width: 85%; object-fit: cover; scroll-snap-align: center; background: var(--schild); }
 .ww-kurse { margin-top: 20px; padding-top: 12px; border-top: 2px solid var(--tinte); font-size: 17px; }
 .ww-kurse summary { cursor: pointer; font-weight: 600; }
 .ww-kurse ul { columns: 2 220px; column-gap: 28px; margin: 12px 0 0; padding-left: 20px; }
@@ -169,3 +178,4 @@
   .ww-gallery img { height: 170px; }
 }
 @media (prefers-reduced-motion: reduce) { .ww-st { transition: none; } }
+[data-schicht="nacht"] .ww-dlg img { filter: brightness(.9); }

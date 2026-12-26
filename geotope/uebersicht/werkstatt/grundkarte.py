@@ -197,7 +197,7 @@ def rendern(roh, proj, x0, y0, b, h, fein, abstand):
     cv2.polylines(rand, kueste, True, 255, max(1, round(0.8 * fein)), cv2.LINE_AA, 4)
     cv2.polylines(rand, ufer, True, 255, max(1, fein // 2), cv2.LINE_AA, 4)
     auftragen(rand, bgr(127, 178, 204), 0.75)
-    return hell(bild)
+    return bild
 
 
 def hell(bild):
@@ -234,6 +234,11 @@ def main():
         ausgabe.append((nk["datei"], rendern(roh, Plattkarte(nk), 0, 0, nk["b"], nk["h"], 2, 300)))
     for datei, im in ausgabe:
         ziel = ORDNER / datei
+        # Nachtschicht: das Bild wie gerechnet; Tagschicht: hell umgefärbt (Durchsichtigkeit der Ränder bleibt)
+        nacht = ziel.parent / "nacht" / ziel.name
+        nacht.parent.mkdir(exist_ok=True)
+        cv2.imwrite(str(nacht), im, [cv2.IMWRITE_WEBP_QUALITY, 80])
+        im = np.dstack([hell(im[..., :3]), im[..., 3:]])
         cv2.imwrite(str(ziel), im, [cv2.IMWRITE_WEBP_QUALITY, 80])
         print(f"Geschrieben: {datei} ({ziel.stat().st_size / 1024:.0f} KB)")
 
