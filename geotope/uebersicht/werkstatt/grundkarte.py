@@ -197,7 +197,20 @@ def rendern(roh, proj, x0, y0, b, h, fein, abstand):
     cv2.polylines(rand, kueste, True, 255, max(1, round(0.8 * fein)), cv2.LINE_AA, 4)
     cv2.polylines(rand, ufer, True, 255, max(1, fein // 2), cv2.LINE_AA, 4)
     auftragen(rand, bgr(127, 178, 204), 0.75)
-    return bild
+    return hell(bild)
+
+
+def hell(bild):
+    """
+    Färbt das gerechnete Bild auf die helle Palette der Website um: Land fast weiß
+    mit feiner Schummerung, Gewässer hellblau, Höhenlinien bräunlich.
+    """
+    b, g, r = (bild[..., i].astype(np.float32) for i in range(3))
+    L = 0.3 * r + 0.59 * g + 0.11 * b
+    wasser = np.clip((b - r - 14) / 16, 0, 1)[..., None]
+    land = np.clip(226 + (L - 50) * 0.95, 120, 252)[..., None] * bgr(1, 0.995, 0.975)
+    see = np.dstack([232 + (L - 55) * 0.2, 216 + (L - 55) * 0.35, 190 + (L - 55) * 0.55])
+    return np.clip(land * (1 - wasser) + see * wasser, 0, 255).astype(np.uint8)
 
 
 def weicher_rand(bild, breite=120):

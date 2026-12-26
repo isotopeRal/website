@@ -4,134 +4,129 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Übersicht der digitalisierten geologischen Führer und Geotopkarten: Gebiet auf der Reliefkarte anklicken und den Führer aufschlagen.">
-<meta name="theme-color" content="#1f201d">
-<title>Geologische Führer</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=Open+Sans:wght@400;600&family=Roboto:wght@400;700&display=swap">
+<meta name="theme-color" content="#f6b63c">
+<title>Geologische Führer – Dr. Ralf A. Moskwa</title>
+<link rel="stylesheet" href="../design/schichten.css">
 <style>
-/* Übersicht aller Führer im Stil des Wanderwegs (Seite „Über mich“): dunkle Reliefkarte, Höhenlinien, Wegrot.
+/* Übersicht aller Führer im gemeinsamen Design (design/schichten.css), Schicht „Sand“.
    Große Bildschirme: links die Liste, rechts Steckbrief und Nebenkarte, dazwischen die Karte über die ganze Fläche.
    Unter 900 px Breite: Karte oben, Liste unten, der Steckbrief kommt als Blatt von unten. */
-:root{
-  --grund:#1c2c3c; --tafel:#1f201d; --hell:#ecebe5; --matt:#b3b2a7; --linie:rgba(236,235,229,.17);
-  --rot:#e2675b; --rotrand:#f0897e; --schild:#f1efe7; --tinte:#22231f;
-  --titel:Roboto,"Segoe UI",sans-serif; --text:"Open Sans","Segoe UI",sans-serif; --schmal:"Barlow Condensed","Arial Narrow",sans-serif;
-  --links:320px; --rechts:306px; color-scheme:dark}
+:root{--linie:#c9cccd; --matt:#4a4e51; --meer:#bed8e8; --strich:2.5px solid var(--tinte); --links:360px; --rechts:320px}
 [hidden]{display:none!important}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:var(--grund);color:var(--hell);font:400 14.5px/1.45 var(--text);overflow:hidden}
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100dvh;font-size:16px;line-height:1.45;overflow:hidden}
 button{font:inherit;color:inherit}
-button:focus-visible,a:focus-visible{outline:3px solid var(--rot);outline-offset:2px}
-.app{position:relative;height:100%}
+button:focus-visible{outline:3px solid var(--spiegelblau);outline-offset:2px}
+.band-kopf{flex:none;height:16px}
+.kopf{flex:none}
+.app{position:relative;flex:1;min-height:0}
 
 /* ---------- Karte ---------- */
-#map{position:absolute;inset:0;overflow:hidden;background:#192635;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#map{position:absolute;inset:0;overflow:hidden;background:var(--meer);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #map:active{cursor:grabbing}
 #ebene{position:absolute;left:0;top:0;transform-origin:0 0}
 #ebene img{position:absolute;display:block;max-width:none;pointer-events:none}
 #flaechen{position:absolute;inset:0;width:100%;height:100%;display:block}
-.gebiet{fill:var(--rot);fill-opacity:.4;stroke:var(--rotrand);stroke-width:1.3;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill-opacity .15s}
-.gebiet.hot{fill-opacity:.62}
-.gebiet.sel{fill-opacity:.78;stroke:#fff;stroke-width:2.2}
-.faden{fill:none;stroke:var(--rot);stroke-width:2;stroke-dasharray:6 5;pointer-events:none}
+.gebiet{fill:var(--sand);fill-opacity:.82;stroke:var(--tinte);stroke-width:1.4;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer}
+.gebiet.hot{fill:#ffd06b;fill-opacity:1}
+.gebiet.sel{fill:var(--wegrot);fill-opacity:.92;stroke-width:2.2}
+.faden{fill:none;stroke:var(--tinte);stroke-width:1.6;stroke-dasharray:5 4;pointer-events:none}
 .wz{position:absolute;left:0;top:0;padding:0;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
 .wz img{display:block;pointer-events:none}
-.wz span{font:600 var(--wzs,17px)/1.1 var(--schmal);padding:2px 8px 3px;background:rgba(27,28,25,.74);color:var(--hell);white-space:nowrap}
-.wz.hot span{background:#3a3b36}
+.wz span{font:700 var(--wzs,17px)/1.1 var(--din);padding:3px 8px;background:#fff;color:var(--tinte);white-space:nowrap}
+.wz.hot span{background:var(--sand)}
 .wz.sel{z-index:2}
-.wz.sel span{background:var(--rot);color:#1b1c19}
+.wz.sel span{background:#b3243e;color:#fff}
 .weich .wz{transition:transform .22s ease-out}
 
-.ctl{position:absolute;left:calc(var(--links) + 20px);bottom:24px;display:grid;background:var(--tafel);border:1px solid var(--linie);z-index:3}
-.ctl button{width:40px;height:40px;display:grid;place-items:center;border:0;background:none;cursor:pointer;font:400 23px/1 var(--titel)}
+.ctl{position:absolute;left:calc(var(--links) + 20px);bottom:24px;display:grid;background:#fff;border:var(--strich);z-index:3}
+.ctl button{width:42px;height:42px;display:grid;place-items:center;border:0;background:none;cursor:pointer;font:400 24px/1 var(--din)}
 .ctl button + button{border-top:1px solid var(--linie)}
-.ctl button:hover{background:#34352f}
+.ctl button:hover{background:var(--sand)}
 .ctl svg{width:19px;height:19px}
 
 /* ---------- Liste ---------- */
-.panel{position:absolute;left:0;top:0;bottom:0;width:calc(var(--links) + 120px);background:linear-gradient(90deg,rgba(24,26,24,.95) 66%,rgba(24,26,24,0));pointer-events:none;z-index:2}
-.roll{width:var(--links);height:100%;overflow:auto;pointer-events:auto;padding:26px 14px 20px max(32px,env(safe-area-inset-left,0px));scrollbar-width:thin;scrollbar-color:#55564e transparent}
-.heim{display:flex;align-items:center;gap:12px;color:var(--matt);font-size:14px;text-decoration:none;margin-bottom:16px}
-.heim:hover{color:var(--hell);text-decoration:underline}
-.heim .ich{width:38px;height:46px}
-.heim .stein{width:62px;height:38px}
-h1{font:700 38px/1.05 var(--titel);margin:0 0 16px}
+.panel{position:absolute;left:0;top:0;bottom:0;width:var(--links);display:grid;grid-template-columns:var(--saeule) minmax(0,1fr);background:#fff;z-index:2}
+.roll{min-height:0;overflow:auto;padding:22px 16px 20px;scrollbar-width:thin}
+h1{font-size:36px;line-height:1.02;letter-spacing:0;margin:0 0 16px 10px}
 .list{list-style:none;margin:0;padding:0}
-.item{width:100%;min-height:46px;display:flex;flex-direction:column;justify-content:center;padding:3px 8px 4px 12px;border:0;border-top:1px solid var(--linie);background:none;cursor:pointer;text-align:left}
-.item b{font:700 15.5px/1.25 var(--titel)}
-.item span{font:400 15.5px/1.2 var(--schmal);color:var(--matt)}
-.item:hover,.item.hot{background:rgba(236,235,229,.1)}
-.item[aria-current="true"]{background:var(--schild)}
-.item[aria-current="true"] b{color:var(--tinte)}
-.item[aria-current="true"] span{color:#8c2f25}
-.fuss{margin:0;padding:14px 8px 0 12px;border-top:1px solid var(--linie);color:var(--matt);font-size:12.5px;line-height:1.45}
+.item{width:100%;min-height:50px;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 10px 6px;border:0;border-top:1px solid var(--linie);background:none;cursor:pointer;text-align:left}
+.item b{font:700 18px/1.2 var(--din)}
+.item span{font-size:14.5px;line-height:1.3;color:var(--matt)}
+.item:hover,.item.hot{background:#fdeccb}
+.item[aria-current="true"]{background:var(--sand);box-shadow:inset 5px 0 0 var(--wegrot)}
+.item[aria-current="true"] span{color:var(--tinte)}
+.quellen{margin:0;padding:14px 10px 0;border-top:1px solid var(--linie);color:var(--matt);font-size:14px}
 
 /* ---------- Steckbrief und Nebenkarten ---------- */
-.rand{position:absolute;right:max(28px,env(safe-area-inset-right,0px));top:28px;bottom:28px;width:var(--rechts);display:flex;flex-direction:column;gap:20px;pointer-events:none;z-index:3}
-.card{pointer-events:auto;position:relative;flex:0 1 auto;min-height:0;overflow:auto;background:var(--tafel);border:1px solid rgba(236,235,229,.22);padding:20px;scrollbar-width:thin;scrollbar-color:#55564e transparent}
-.card .x{position:absolute;right:6px;top:6px;width:34px;height:34px;border:0;background:none;cursor:pointer;color:var(--matt);font-size:23px;line-height:1;z-index:1}
-.card .x:hover{color:#fff}
-.card .abb{margin:14px 0 14px}
-.card .abb img{display:block;margin:0 auto;max-width:100%;max-height:min(262px,28vh)}
-.card .abb.strich{padding:4px 0}
+.rand{position:absolute;right:max(24px,env(safe-area-inset-right,0px));top:24px;bottom:24px;width:var(--rechts);display:flex;flex-direction:column;gap:18px;pointer-events:none;z-index:3}
+.card{pointer-events:auto;position:relative;flex:0 1 auto;min-height:0;overflow:auto;background:#fff;border:var(--strich);padding:18px 20px 20px;scrollbar-width:thin}
+.card .x{position:absolute;right:2px;top:2px;width:42px;height:42px;border:0;background:none;cursor:pointer;font-size:25px;line-height:1;z-index:1}
+.card .x:hover{background:var(--sand)}
+.card .abb{margin:18px 0 14px}
+.card .abb img{margin:0 auto;max-height:min(262px,28vh)}
 .card .abb.zeichen img{width:210px;margin:14px auto}
-.card figcaption{font:400 15px/1.22 var(--schmal);color:var(--matt);margin-top:10px}
-.card .wer{margin:0 0 5px;font:500 16.5px/1.2 var(--schmal);color:var(--rotrand)}
-.card h2{font:700 21px/1.2 var(--titel);margin:0 0 8px}
+.card figcaption{font-size:14.5px;line-height:1.35;margin-top:8px}
+.card .wer{margin:0 0 4px;font:400 17px/1.25 var(--din);color:#b3243e}
+.card h2{font-size:24px;line-height:1.12;margin:0 0 8px}
 .card .txt{margin:0 0 16px}
 .card ul{list-style:none;margin:0 0 16px;padding:0;border-top:1px solid var(--linie)}
-.card li a{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid var(--linie);color:var(--hell);text-decoration:none;font:500 16.5px/1.2 var(--schmal)}
-.card li a:hover{color:var(--rotrand)}
-.card li span{color:var(--matt);font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
-.auf{display:block;position:sticky;bottom:0;box-shadow:0 22px 0 var(--tafel);background:var(--schild);color:var(--tinte);border:3px solid var(--rot);padding:10px 14px 11px;text-align:center;text-decoration:none;font:700 16.5px/1.2 var(--titel);transition:background-color .15s}
-.auf:hover{background:var(--rot);color:#1b1c19}
+.card li a{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid var(--linie);text-decoration:none}
+.card li a:hover{text-decoration:underline;text-underline-offset:3px}
+.card li span{color:var(--matt);font-variant-numeric:tabular-nums;white-space:nowrap}
+.auf{position:sticky;bottom:0;display:flex;justify-content:center;box-shadow:0 20px 0 #fff}
 .neben{margin-top:auto;flex:none;display:flex;flex-direction:column;gap:12px;align-items:flex-end}
-.nk{pointer-events:auto;position:relative;width:var(--rechts);border:3px solid var(--hell);background:var(--grund);overflow:hidden;cursor:pointer;aspect-ratio:3/2}
-.nk.sel{border-color:var(--rot)}
+.nk{pointer-events:auto;position:relative;width:var(--rechts);border:var(--strich);background:var(--meer);overflow:hidden;cursor:pointer;aspect-ratio:3/2}
+.nk.sel{border-color:var(--wegrot)}
 .nk > img,.nk > svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .nk .wz{left:5%;top:22%;width:46%}
 .nk .wz img{width:100%}
-@media (min-width:900px) and (max-height:760px){.card .abb img{max-height:22vh}.card{padding:14px 20px}.card .abb{margin:8px 0 10px}.card .abb.zeichen{display:none}.card .wer{padding-right:26px}.rand{top:20px;bottom:20px;gap:14px}}
-@media (min-width:900px) and (max-height:860px){.nk{width:210px}}
-@media (min-width:900px) and (max-height:640px){.nk{width:150px}.nk .wz img{display:none}}
-@media (min-width:900px) and (max-width:1240px){:root{--links:276px;--rechts:264px}.roll{padding-left:max(20px,env(safe-area-inset-left,0px))}h1{font-size:32px}.nk{width:190px}}
+@media (min-width:900px) and (max-height:1000px){.card .abb img{max-height:19vh}.card .abb.zeichen{display:none}.card .wer{padding-right:26px}}
+@media (min-width:900px) and (max-height:860px){.card{padding:14px 18px}.card .abb{margin:12px 0 10px}.rand{top:18px;bottom:18px;gap:14px}.nk{width:190px}}
+@media (min-width:900px) and (max-height:700px){.nk{width:150px}.nk .wz img{display:none}.nk .wz{top:auto;bottom:5px;width:auto}}
+@media (min-width:900px) and (max-width:1240px){:root{--links:300px;--rechts:276px}h1{font-size:31px}.nk{width:190px}}
 
 @media (max-width:899px){
-  .app{display:grid;grid-template-rows:57% 43%}
+  /* Kopfzeile kompakt: Name und Menü, ohne Bildmarken */
+  .kopf{gap:0;padding:4px 16px 0}
+  .logos a:not(.name){display:none}
+  .logos .name{min-height:38px;margin-left:0}
+  .menue{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:14px;overflow-x:auto;font-size:16.5px;scrollbar-width:none}
+  .menue a{flex:none;min-height:42px}
+  .menue i{display:none}
+  .band-kopf{height:10px}
+  .app{display:grid;grid-template-rows:55% 45%}
   #map{position:relative;inset:auto}
-  .panel{position:relative;width:auto;background:var(--tafel);min-height:0;pointer-events:auto;border-top:3px solid var(--rot)}
-  .roll{width:auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
-  .kopf{position:sticky;top:0;background:var(--tafel);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 9px;z-index:1}
-  h1{font-size:23px;margin:0;order:-1}
-  .heim{margin:0;gap:8px;min-height:40px}.heim .stein{display:none}.heim .ich{width:30px;height:37px}
-  .item{padding-left:4px}
+  .panel{position:relative;width:auto;min-height:0;border-top:var(--strich)}
+  .roll{padding:0 max(14px,env(safe-area-inset-right,0px)) 20px 8px}
+  h1{position:sticky;top:0;z-index:1;margin:0;padding:12px 10px 10px;background:#fff;font-size:25px}
   .ctl{left:max(10px,env(safe-area-inset-left,0px));bottom:10px}
   .rand{display:contents}
-  .neben{position:absolute;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(43% + 10px);flex-direction:row;z-index:2}
-  .nk{width:108px;border-width:2px}
+  .neben{position:absolute;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(45% + 10px);flex-direction:row;z-index:2}
+  .nk{width:108px}
   .nk .wz img{display:none}.nk .wz{left:4px;top:auto;bottom:4px;width:auto}
-  .card{position:absolute;left:0;right:0;bottom:0;height:43%;z-index:4;border:0;border-top:3px solid var(--rot);padding:16px max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  .card{position:absolute;left:0;right:0;bottom:0;height:45%;z-index:4;display:flex;flex-direction:column;border-width:2.5px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  .card > *{flex:none}
   .card .wer{padding-right:36px}
   .card .abb{order:9;margin:18px 0 0}
-  .card{display:flex;flex-direction:column}
-  .card > *{flex:none}
-  .card h2{font-size:19px;padding-right:24px}
+  .card h2{padding-right:24px}
 }
 /* Handy im Querformat: Karte links, Liste und Steckbrief rechts */
 @media (max-width:899px) and (max-height:500px) and (orientation:landscape){
+  .kopf{flex-wrap:nowrap}.menue{width:auto;gap:18px}
   .app{grid-template-rows:100%;grid-template-columns:58% 42%}
-  .panel{border-top:0;border-left:3px solid var(--rot)}
+  .panel{border-top:0;border-left:var(--strich)}
   .neben{right:calc(42% + 10px);bottom:10px}
-  .card{left:58%;height:100%;border-top:0;border-left:3px solid var(--rot)}
-  h1{font-size:20px}
+  .card{left:58%;height:100%;border-width:0 0 0 2.5px}
+  h1{font-size:21px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="app">
+<!-- KOPF:sand -->
+<div class="sand band-kopf"></div>
+<main class="app" id="inhalt">
   <div id="map" role="group" aria-label="Karte mit den Gebieten der Führer">
     <div id="ebene"></div>
     <svg id="flaechen" aria-hidden="true"><g id="gFaden"></g><g id="gGebiet"></g></svg>
@@ -143,22 +138,20 @@ h1{font:700 38px/1.05 var(--titel);margin:0 0 16px}
     </div>
   </div>
   <nav class="panel" aria-label="Liste der Führer">
+    <div class="sand"></div>
     <div class="roll">
-      <div class="kopf">
-        <a class="heim" href="../Unterwegs.html"><img class="ich" src="uebersicht/bilder/memoji.webp" alt=""><img class="stein" src="uebersicht/bilder/turmalin.webp" alt=""><span>Zur Website</span></a>
-        <h1>Geologische Führer</h1>
-      </div>
+      <h1>Geologische Führer</h1>
       <ol class="list" id="list"></ol>
-      <p class="fuss" id="fuss"></p>
+      <p class="quellen" id="quellen"></p>
     </div>
   </nav>
   <div class="rand">
     <section class="card" id="card" aria-live="polite" hidden></section>
     <div class="neben" id="neben"></div>
   </div>
-</div>
+</main>
 
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="uebersicht/d3.min.js"></script>
 <script src="uebersicht/fuehrer.js"></script>
 <script>
 (function(){
@@ -181,7 +174,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 const pfadVon = q => 'uebersicht/' + q;
 
 // ---------- Daten (von gebiete.py aus fuehrer.json erzeugt) ----------
-if (!window.FUEHRER){ $('#fuss').textContent = 'Die Datei uebersicht/fuehrer.js fehlt. Bitte uebersicht/gebiete.py ausführen.'; return; }
+if (!window.FUEHRER){ $('#quellen').textContent = 'Die Datei uebersicht/fuehrer.js fehlt. Bitte uebersicht/gebiete.py ausführen.'; return; }
 const DATA = window.FUEHRER, G = DATA.grundkarte, MIT_ZEICHEN = DATA.ansicht.wahrzeichen !== false;
 const jahr1 = k => Math.min(...k.fuehrer.map(f => f.jahr || 9999));
 // Reihenfolge der Liste: nach Erscheinungsjahr des ältesten Führers
@@ -224,7 +217,7 @@ for (const k of K){
 // ---------- Liste ----------
 const nF = K.reduce((s,k) => s + k.fuehrer.length, 0), nL = K.reduce((s,k) => s + k.n, 0);
 $('#list').innerHTML = K.map(k => `<li><button class="item" type="button" data-id="${esc(k.id)}"><b>${esc(k.kurz)}</b><span>${k.fuehrer.map(f => esc(f.kurz)).join(', ')}</span></button></li>`).join('');
-$('#fuss').textContent = `${K.length} Gebiete, ${nF} Führer, ${fmt(nL)} Stellen. Relief aus ETOPO1-Höhendaten, Küsten und Flüsse von Natural Earth.`;
+$('#quellen').textContent = `${K.length} Gebiete, ${nF} Führer, ${fmt(nL)} Stellen. Relief aus ETOPO1-Höhendaten, Küsten und Flüsse von Natural Earth.`;
 
 // ---------- Karte aufbauen ----------
 const mapEl = $('#map'), ebene = $('#ebene'), zeichenEl = $('#zeichen'), gG = $('#gGebiet'), gF = $('#gFaden');
@@ -382,7 +375,7 @@ function steckbrief(k){
     <h2>${esc(k.kurztitel || (mehrere ? k.titel : f0.titel))}</h2>
     <p class="txt">${esc(k.kurztext || k.text)}</p>
     ${mehrere ? `<ul>${k.fuehrer.map(f => `<li><a href="${esc(f.link)}" title="${esc(f.titel)}">${esc(f.kurz)}<span>${fmt(f.n)} Stellen</span></a></li>`).join('')}</ul>` : ''}
-    <a class="auf" href="${esc(k.seite)}">${mehrere ? 'Karte öffnen' : 'Führer aufschlagen'}</a>`;
+    <a class="auf knopf rot" href="${esc(k.seite)}">${mehrere ? 'Karte öffnen' : 'Führer aufschlagen'}</a>`;
   $('#card .x').onclick = schliessen;
   $('#card').hidden = false; $('#card').scrollTop = 0;
 }
