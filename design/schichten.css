@@ -4,6 +4,7 @@
      .boden   Über mich                .sand     Unterwegs, geologische Führer
      .floez   Lignite-Lunedi           .wasser   Tagebauentwässerung
      .granit  Forschung                .ton      nur als Trennschicht
+     .turmalin  MinGuru: ein Gang, der den Granit durchschlägt (eigenes Repo, lädt diese Datei)
    Einbinden:  <link rel="stylesheet" href="design/schichten.css">
    ========================================================================== */
 
@@ -33,6 +34,7 @@
   --floez: #1d1816;
   --wasser: #7dbbe3;
   --granit: #ec6a78;
+  --turmalin: #35b5a8; --turmalin-hell: #dff3f0;
   --floezstrich: #4a3d36; --kippe: #d9b88a; --laub: #4e8a3e;   /* nur in der Zeichnung der Startseite */
 
   --din: "D-DIN", "DIN Alternate", Bahnschrift, "Arial Narrow", sans-serif;
@@ -65,6 +67,7 @@
   --floez: #0b0908;
   --wasser: #4d97c8;
   --granit: #d2505f;
+  --turmalin: #2a8e84; --turmalin-hell: #1d3435;
   --floezstrich: #55473d; --kippe: #8d7450; --laub: #3d6e31;
 }
 .nur-nacht, [data-schicht="nacht"] .nur-tag { display: none; }
@@ -98,12 +101,14 @@ strong { font-weight: 600; }
 .floez  { background: var(--floez)  url("muster/floez.svg"); }
 .wasser { background: var(--wasser) url("muster/wasser.svg"); }
 .granit { background: var(--granit) url("muster/granit.svg"); }
+.turmalin { background: var(--turmalin) url("muster/turmalin.svg"); }
 [data-schicht="nacht"] .boden { background-image: url("muster/nacht/boden.svg"); }
 [data-schicht="nacht"] .sand { background-image: url("muster/nacht/sand.svg"); }
 [data-schicht="nacht"] .ton { background-image: url("muster/nacht/ton.svg"); }
 [data-schicht="nacht"] .floez { background-image: url("muster/nacht/floez.svg"); }
 [data-schicht="nacht"] .wasser { background-image: url("muster/nacht/wasser.svg"); }
 [data-schicht="nacht"] .granit { background-image: url("muster/nacht/granit.svg"); }
+[data-schicht="nacht"] .turmalin { background-image: url("muster/nacht/turmalin.svg"); }
 
 /* Waagerechtes Band: dünn als Trennschicht, höher unter der Kopfzeile einer Unterseite */
 .band { height: 22px; }
