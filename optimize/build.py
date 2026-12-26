@@ -6,7 +6,8 @@ Aufruf:  python3 build.py <quellordner> <zielordner>
 
 Schritte:
   1. Kopiert die Website (ohne .git, .github, .DS_Store, Build-Ordner)
-     und setzt die Karte aus wanderweg/einbau.html in aboutMe.html ein
+     und setzt die Karte aus wanderweg/einbau.html in aboutMe.html ein;
+     erzeugt die Seiten der Reihe Lignite-Lunedi aus lunedi/ (siehe lunedi.py)
   2. Bilder: verkleinert (max. 1920 px) und in WebP umgewandelt, Verweise angepasst
      (in HTML, CSS und den JSON-Dateien des Nicepage-Blogs, z. B. blog/blog.json)
   3. Nicepage-Hinweise: entfernt die Fußzeile „created with …“, das Generator-Tag
@@ -28,6 +29,9 @@ import sys
 from pathlib import Path
 
 from PIL import Image, ImageOps
+
+sys.dont_write_bytecode = True      # keinen Ordner __pycache__ im Repo anlegen
+import lunedi  # noqa: E402
 
 MAX_SIDE = 1920          # längste Bildkante in Pixel
 WEBP_QUALITY = 80
@@ -540,6 +544,7 @@ def main():
     src, dst = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
     copy_site(src, dst)
     start = dir_size(dst)
+    lunedi.bauen(dst)
     einbau_wanderweg(dst)
     einbau_vorschau(dst)
     rewrite_image_refs(dst, optimize_images(dst))
