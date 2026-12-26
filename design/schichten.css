@@ -281,6 +281,10 @@ figure + figure { margin-top: 24px; }
 .seitenkopf p a { color: var(--sand); }
 .seitenkopf h1 { max-width: 20ch; font-size: clamp(36px, 6vw, 88px); line-height: 1; hyphens: auto; overflow-wrap: break-word; }
 .panorama img { width: 100%; height: clamp(240px, 36vw, 560px); object-fit: cover; }
+/* bildart: ganz – so groß wie möglich, aber nie beschnitten (Hochformat bis 1120 px Höhe) */
+.ganzbild { min-width: 0; padding-block: clamp(28px, 4vw, 56px) 0; }
+.ganzbild img { width: auto; max-height: 1120px; }
+@media (max-width: 600px) { .ganzbild { padding: 0; } .ganzbild img { width: 100%; max-height: none; } .ganzbild figcaption { padding: 0 var(--rand); } }
 
 .lesen { display: grid; grid-template-columns: minmax(0, 740px) minmax(0, 380px); justify-content: start; gap: 48px clamp(40px, 7vw, 112px); padding-top: clamp(40px, 5vw, 72px); }
 .lesen article { font-size: 20px; line-height: 1.6; overflow-wrap: break-word; }

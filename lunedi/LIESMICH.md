@@ -38,7 +38,10 @@ Absätze trennt eine Leerzeile. Vor und nach einer Zwischenüberschrift darf sie
 - **Fettschrift aus LinkedIn-Generatoren** (𝗙𝗮𝘇𝗶𝘁) wird automatisch zu normaler Schrift. Überschriften sind auf der Website von allein fett.
 - **„#55“** im Text wird automatisch zum Link auf Beitrag 55.
 - **`thema`** muss genau so in `themen.txt` stehen. Dort legst du auch neue Themen, ihre Reihenfolge und ihr Bild fest.
-- **`bildart: breit`** zeigt das Bild als Panorama über die ganze Breite. Gut für Landschaftsfotos, nicht für Diagramme.
+- **`bildart`** legt fest, wie das Titelbild auf der Beitragsseite erscheint:
+  - ohne Angabe: vollständig, in der Textspalte
+  - `bildart: ganz`: vollständig und größer, über dem Text. Gut für Infografiken, Comics und Hochformat.
+  - `bildart: breit`: als flacher Streifen über die ganze Breite, **oben und unten beschnitten**. Nur für Landschaftsfotos im Querformat.
 - **`adresse`** ist nur nötig, wenn die Seite anders heißen soll als `blog/lignite-lunedi-71.html`.
 - **Fehlt ein Bild**, erscheint der Beitrag ohne Bild, und das Protokoll unter „Actions“ nennt den Dateinamen.
 

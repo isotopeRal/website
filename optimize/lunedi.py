@@ -71,7 +71,10 @@ class Beitrag:
         self.datum = self.kopf.get("datum", "")
         self.bild = self.kopf.get("bild", "")
         self.bildtext = self.kopf.get("bildtext", "")
-        self.breit = self.kopf.get("bildart", "") == "breit"
+        self.bildart = self.kopf.get("bildart", "").lower()      # "", "breit" oder "ganz"
+        if self.bildart not in ("", "breit", "ganz"):
+            print(f"  ! Lignite-Lunedi {datei.name}: bildart „{self.bildart}“ gibt es nicht, nur „breit“ oder „ganz“")
+            self.bildart = ""
         self.unterschrift = ""     # Bildunterschrift des Titelbilds, falls im Text angegeben
         self.adresse = self.kopf.get("adresse") or f"lignite-lunedi-{int(self.nummer):02d}"
         # Für die Sortierung zählt die Nummer; „reihenfolge“ nur für Beiträge außer der Reihe
@@ -268,8 +271,12 @@ def bauen(site: Path) -> None:
             titel_attr=html.escape(b.titel),
             kurz=html.escape(re.sub(r"\s+", " ", kurz)[:200]),
             marke=b.marke,
-            bild_breit=f'<div class="panorama">{gross}</div>' if gross and b.breit else "",
-            bild=f"<figure>{gross}{b.unterschrift}</figure>" if gross and not b.breit else "",
+            bild_breit={
+                "breit": f'<div class="panorama">{gross}</div>',
+                "ganz": f'<div class="abschnitt"><div class="floez"></div>'
+                        f'<figure class="inhalt ganzbild">{gross}{b.unterschrift}</figure></div>',
+            }.get(b.bildart, "") if gross else "",
+            bild=f"<figure>{gross}{b.unterschrift}</figure>" if gross and not b.bildart else "",
             og_bild=f'<meta property="og:image" content="https://isotoperal.github.io/website/images/{b.bild}">' if gross else "",
             text=inhalt,
             thema=b.thema,
