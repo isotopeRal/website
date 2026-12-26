@@ -236,9 +236,9 @@ dialog.bdlg::backdrop { background: rgba(27, 27, 27, .55); }
 .townlbl { font: 700 14px/1 var(--f-display); text-shadow: 0 0 3px var(--halo), 0 0 3px var(--halo), 0 0 2px var(--halo); }
 
 /* ---------- Nachtschicht: Hintergrundkarten und Bilder dämpfen ---------- */
-[data-schicht="nacht"] #map img.leaflet-tile[src*="light_all"] { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.88); }
 [data-schicht="nacht"] #map img.leaflet-tile[src*="opentopomap"] { filter: brightness(.72) saturate(.85); }
 [data-schicht="nacht"] #map img.leaflet-tile[src*="arcgisonline"] { filter: brightness(.85); }
+[data-schicht="nacht"] #map img.leaflet-tile[src*="World_Light_Gray"] { filter: invert(1) hue-rotate(180deg) brightness(1.15); }   /* „Hell“ wird nachts dunkel */
 [data-schicht="nacht"] :is(.tustrip, .tufig, .dbody, .pop, .lbimg) img { filter: brightness(.9); }
 
 /* ---------- Kleine Fenster: Kopfzeile ohne Bildmarken ---------- */

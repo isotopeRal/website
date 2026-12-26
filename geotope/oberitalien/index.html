@@ -792,17 +792,19 @@ const landRenderer = L.canvas({pane:'land', padding:0.3});
 // Hintergrundkarten (laden nur, wenn der Browser externe Kacheln erlaubt)
 const BASES = {
   topo:{label:'Topografisch', url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', o:{subdomains:'abc',maxNativeZoom:17,maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, SRTM | © <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA)'}},
-  hell:{label:'Hell', url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', o:{subdomains:'abcd',maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'}},
+  // Hellgraue Karte von Esri; die Ortsnamen liegen dort in einer eigenen Ebene (namen) und kommen darüber
+  hell:{label:'Hell', url:'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', namen:'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', o:{maxNativeZoom:16,maxZoom:18,attribution:'Karte © Esri, HERE, Garmin, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}},
   luft:{label:'Luftbild', url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', o:{maxNativeZoom:18,maxZoom:18,attribution:'Luftbild © Esri, Maxar, Earthstar Geographics'}},
   none:{label:'Ohne Karte'}
 };
-let baseLayer=null, tilesBlocked=false;
+let baseLayer=null, namenLayer=null, tilesBlocked=false;
 const baseFailed=new Set(), baseOk=new Set();
 
 function setBase(k){
   if (k!=='none' && (tilesBlocked || baseFailed.has(k))) k='none';
   state.base=k; store.set('tq02.base',k);
-  if (baseLayer){ map.removeLayer(baseLayer); baseLayer=null; }
+  if (baseLayer){ map.removeLayer(baseLayer); baseLayer.off(); baseLayer=null; }   // erst entfernen, dann Ereignisse lösen; umgekehrt bleibt der alte Hintergrund hängen und wirft Fehler beim Zoomen
+  if (namenLayer){ map.removeLayer(namenLayer); namenLayer=null; }
   const b=BASES[k];
   if (b.url){
     const layer=L.tileLayer(b.url,b.o); baseLayer=layer;
@@ -819,6 +821,7 @@ function setBase(k){
     layer.on('tileload',()=>{ baseOk.add(k); });
     layer.on('tileerror',()=>{ errs++; if(errs===3) setTimeout(fail,1500); });
     layer.addTo(map);
+    if (b.namen) namenLayer=L.tileLayer(b.namen,{...b.o, attribution:'', zIndex:2}).addTo(map);
   }
   // Ohne Kacheln: eingebettete Landesgrenzen und Ortsnamen zur Orientierung
   if (k==='none'){ landLayer.addTo(map); cityLayer.addTo(map); } else { map.removeLayer(landLayer); map.removeLayer(cityLayer); }
