@@ -8,8 +8,14 @@ Gemeinsames Aussehen der Website. `schichten.css` ist die einzige Stilvorlage, j
 | `muster/` | Signaturen der Schichten (SVG-Kacheln) |
 | `schrift/` | D-DIN und Fira Sans samt Lizenzen (SIL Open Font License) |
 | `bilder/` | Bilder der Startseite (WebP) |
-| `teile/` | gemeinsame Kopf- und Fußzeile der erzeugten Seiten |
+| `teile/` | gemeinsame Kopf- und Fußzeile aller Seiten |
 
-## Achtung beim Nicepage-Export
+## Kopf- und Fußzeile
 
-Nicepage schreibt beim Export eine eigene `index.html`. Diese Datei nach einem Export nicht mit hochladen, sonst ist die alte Startseite wieder da.
+Sie stehen nur einmal in `teile/kopf.html` und `teile/fuss.html`. In den Seiten steht dafür eine Zeile wie `<!-- KOPF:boden -->` und `<!-- FUSS:boden -->`; `optimize/teile.py` setzt sie beim Veröffentlichen ein. Das Wort hinter dem Doppelpunkt (`boden`, `sand`, `floez`, `granit`) bestimmt die Farbe und den markierten Menüpunkt. Die Startseite hat eine eigene Kopfzeile.
+
+Eine Seite direkt von der Festplatte geöffnet zeigt deshalb noch kein Menü. Vorschau: `python3 optimize/build.py . _site`, dann `_site/index.html` öffnen.
+
+## Nicepage
+
+Die Website braucht Nicepage nicht mehr. Bitte keinen Nicepage-Export mehr hochladen, er würde die neuen Seiten überschreiben.

@@ -1,4 +1,4 @@
-# Optimiert den Nicepage-Export bei jedem Upload und veröffentlicht ihn auf GitHub Pages.
+# Baut die Website bei jedem Upload und veröffentlicht ihn auf GitHub Pages.
 # Einmalig nötig: Settings → Pages → Build and deployment → Source: "GitHub Actions"
 name: Website optimieren und veröffentlichen
 
@@ -29,8 +29,8 @@ jobs:
       - name: Pillow und shapely installieren
         run: pip install pillow shapely
 
-      # Umrisse der Übersichtskarte aus geotope/uebersicht/fuehrer.json neu berechnen,
-      # und das Vorschaubild vorschau.svg zeichnen – ein neuer Führer muss nur dort eingetragen werden
+      # Umrisse der Übersichtskarte aus geotope/uebersicht/fuehrer.json neu berechnen –
+      # ein neuer Führer muss nur dort eingetragen werden
       - name: Gebiete der geologischen Führer berechnen
         run: python geotope/uebersicht/gebiete.py
 

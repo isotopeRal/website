@@ -16,6 +16,8 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
+from teile import kopf_und_fuss
+
 # ---------- Einstellungen ----------
 EMOJIS_ZEIGEN = False      # True: Emojis aus den LinkedIn-Texten auch auf der Website zeigen
 HASHTAGS_ZEIGEN = False    # True: #Hashtags zeigen; False: „#Lausitz“ wird im Satz zu „Lausitz“,
@@ -186,18 +188,6 @@ def fuellen(vorlage: str, werte: dict) -> str:
     return aus
 
 
-def kopf_und_fuss(site: Path, wurzel: str, aktiv: str) -> dict:
-    """Gemeinsame Kopf- und Fußzeile aus design/teile/, mit markiertem Menüpunkt."""
-    teile = {}
-    for name in ("kopf", "fuss"):
-        s = (site / "design" / "teile" / f"{name}.html").read_text(encoding="utf-8")
-        teile[name] = s.replace("{{wurzel}}", wurzel).replace("{{schicht}}", aktiv)
-    teile["kopf"] = teile["kopf"].replace(f'data-seite="{aktiv}"', 'aria-current="page"')
-    teile["kopf"] = re.sub(r' data-seite="\w+"', "", teile["kopf"])
-    teile["wurzel"] = wurzel
-    return teile
-
-
 def vorschaubild(site: Path, name: str) -> str:
     """Kleines Bild für Listen. Gibt den Pfad ab Website-Ordner zurück, '' wenn die Datei fehlt."""
     p = site / "images" / name
@@ -335,5 +325,4 @@ def bauen(site: Path) -> None:
     )
 
     shutil.rmtree(ordner)                          # Textquellen und Vorlagen nicht veröffentlichen
-    shutil.rmtree(site / "design" / "teile")
     print(f"Lignite-Lunedi: {len(beitraege)} Beiträge, {len(abschnitte)} Themen")

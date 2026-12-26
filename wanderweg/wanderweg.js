@@ -88,11 +88,12 @@
 
     // Berliner Seen
     h -= 85 * bump(x, y, 0.15, 2011.75, 75, 34);
-    h -= 70 * bump(x, y, 0.85, 2012.75, 38, 60);
+    h -= 70 * bump(x, y, 0.85, 2012.1, 38, 52);
 
     // Hohe Tauern (Masterarbeit im Tauernfenster)
     var alps = band(tw, 2013.6, 2015.8, 0.5);
-    h += 3200 * bump(x, y, 0.91, 2014.75, 190, 170) + 2100 * bump(x, y, 0.76, 2015.35, 85, 95);
+    // nach oben hin auslaufend, damit der Wannsee nicht unter dem Gebirge verschwindet
+    h += smooth(2012.5, 2013.7, t) * 3200 * bump(x, y, 0.91, 2014.75, 190, 170) + 2100 * bump(x, y, 0.76, 2015.35, 85, 95);
     h += alps * smooth(0.62, 0.8, X) * 700 * fbm(x / (90 * G.sc), y / (90 * G.sc));
 
     // Telegrafenberg Potsdam und die chilenische Küstenkordillere
@@ -114,7 +115,7 @@
     var px = (x - 0.82 * G.W) / (125 * G.sc), py = (y - Y(2023.3)) / (88 * G.sc);
     var r = Math.sqrt(px * px + py * py);
     if (r < 1) h -= 96 * Math.ceil((1 - r) * 6) / 6;
-    h -= 95 * bump(x, y, 0.15, 2025.75, 95, 62);
+    h -= 170 * bump(x, y, 0.15, 2025.75, 95, 62);
     return h;
   }
 
@@ -136,16 +137,19 @@
       var h = Hm[j * cols + i];
       var hx = Hm[j * cols + Math.min(i + 1, cols - 1)] - Hm[j * cols + Math.max(i - 1, 0)];
       var hy = Hm[Math.min(j + 1, rows - 1) * cols + i] - Hm[Math.max(j - 1, 0) * cols + i];
-      var shade = clamp(-(hx + hy) / (cell * 12), -0.4, 0.4);
+      var shade = clamp(-(hx + hy) / (cell * 12), -0.22, 0.06);
       var c;
-      if (h < 0) { var d = clamp(-h / 120, 0, 1); c = [44 - 14 * d, 70 - 18 * d, 86 - 14 * d]; shade = 0; }
-      else if (h < 150) c = [44, 46, 42];
-      else if (h < 900) { var k = (h - 150) / 750; c = [44 + 9 * k, 46 + 6 * k, 42 + 3 * k]; }
-      else if (h < 2600) { k = (h - 900) / 1700; c = [53 + 12 * k, 52 + 10 * k, 45 + 10 * k]; }
-      else c = [70, 69, 64];
+      if (h < 0) { var d = clamp(-h / 120, 0, 1); c = [200 - 45 * d, 224 - 26 * d, 238 - 12 * d]; shade = 0; }
+      else if (h < 150) c = [231, 240, 218];
+      else if (h < 900) { var k = (h - 150) / 750; c = [231 + 14 * k, 240 - 2 * k, 218 + 2 * k]; }
+      else if (h < 2600) { k = (h - 900) / 1700; c = [245 - 2 * k, 238 - 2 * k, 220 + 14 * k]; }
+      else c = [243, 236, 234];
+      // Schnee: weicher Übergang zwischen 2450 und 2750 m
+      if (h > 2450) { k = clamp((h - 2450) / 300, 0, 1); c = [c[0] + (252 - c[0]) * k, c[1] + (252 - c[1]) * k, c[2] + (250 - c[2]) * k]; }
       // Wald (grünlich) im Hügel- und Bergland
-      var forest = fbm(i * cell / 140 + 40, j * cell / 140) > 0.56 && h > 45 && h < 1600;
-      if (forest) c = [c[0] - 4, c[1] + 6, c[2] - 2];
+      // mit weichem Rand, damit beim Vergrößern keine Stufen zu sehen sind
+      var wald = clamp((fbm(i * cell / 140 + 40, j * cell / 140) - 0.535) / 0.05, 0, 1) * clamp((h - 35) / 20, 0, 1) * clamp((1700 - h) / 200, 0, 1);
+      c = [c[0] - 30 * wald, c[1] - 12 * wald, c[2] - 36 * wald];
       var o = (j * cols + i) * 4;
       p[o] = c[0] * (1 + shade); p[o + 1] = c[1] * (1 + shade); p[o + 2] = c[2] * (1 + shade); p[o + 3] = 255;
     }
@@ -185,7 +189,7 @@
       }
     });
     var g = el('g', { fill: 'none', 'stroke-linecap': 'round' }, svg);
-    el('path', { d: dDepth.join(''), stroke: 'rgba(127,178,204,.18)', 'stroke-width': 1 }, g);
+    el('path', { d: dDepth.join(''), stroke: 'rgba(20,89,140,.25)', 'stroke-width': 1 }, g);
     el('path', { d: dNorm.join(''), stroke: 'var(--ww-contour)', 'stroke-width': 0.9 }, g);
     el('path', { d: dIndex.join(''), stroke: 'var(--ww-contour-index)', 'stroke-width': 1.4 }, g);
     el('path', { d: dShore.join(''), stroke: 'var(--ww-water)', 'stroke-width': 1.6, opacity: 0.85 }, g);
@@ -212,7 +216,7 @@
   }
   function peak(svg, name, X, t) {
     var x = X * G.W, y = Y(t);
-    el('path', { d: 'M' + (x - 5) + ' ' + (y + 4) + 'L' + x + ' ' + (y - 5) + 'L' + (x + 5) + ' ' + (y + 4) + 'Z', fill: 'rgba(236,235,229,.8)' }, svg);
+    el('path', { d: 'M' + (x - 5) + ' ' + (y + 4) + 'L' + x + ' ' + (y - 5) + 'L' + (x + 5) + ' ' + (y + 4) + 'Z', fill: 'rgba(27,27,27,.8)' }, svg);
     var n = el('text', { x: x, y: y + 20, class: 'ww-label ww-label--peak', 'text-anchor': 'middle' }, svg);
     n.textContent = name;
     fit(n);
@@ -220,7 +224,7 @@
   // Bergbauzeichen (Schlägel und Eisen); stillgelegt = auf dem Kopf stehend
   function mine(svg, X, t, name, anchor, stillgelegt) {
     var x = X * G.W, y = Y(t);
-    var g = el('g', { transform: stillgelegt ? 'rotate(180 ' + x + ' ' + (y - 1.5) + ')' : '', stroke: 'rgba(236,235,229,.8)', 'stroke-width': 2, 'stroke-linecap': 'round', fill: 'none' }, svg);
+    var g = el('g', { transform: stillgelegt ? 'rotate(180 ' + x + ' ' + (y - 1.5) + ')' : '', stroke: 'rgba(27,27,27,.8)', 'stroke-width': 2, 'stroke-linecap': 'round', fill: 'none' }, svg);
     el('path', { d: 'M' + (x - 6) + ' ' + (y + 6) + 'L' + (x + 5) + ' ' + (y - 5) + 'M' + (x + 6) + ' ' + (y + 6) + 'L' + (x - 5) + ' ' + (y - 5) }, g);
     el('path', { d: 'M' + (x + 1) + ' ' + (y - 9) + 'L' + (x + 9) + ' ' + (y - 1) + 'M' + (x - 1) + ' ' + (y - 9) + 'L' + (x - 9) + ' ' + (y - 1), 'stroke-width': 3.2 }, g);
     var n = el('text', { x: anchor === 'end' ? x - 15 : x + 15, y: y + 5, class: 'ww-label', 'text-anchor': anchor || 'start' }, svg);
@@ -232,8 +236,8 @@
     // Jahresraster am Kartenrand
     var grid = el('g', {}, svg);
     for (var yr = 2003; yr <= 2026; yr++) {
-      el('line', { x1: 0, x2: G.W, y1: Y(yr), y2: Y(yr), stroke: 'rgba(236,235,229,.06)', 'stroke-width': 1 }, grid);
-      el('line', { x1: 0, x2: 10, y1: Y(yr), y2: Y(yr), stroke: 'rgba(236,235,229,.5)', 'stroke-width': 1 }, grid);
+      el('line', { x1: 0, x2: G.W, y1: Y(yr), y2: Y(yr), stroke: 'rgba(27,27,27,.06)', 'stroke-width': 1 }, grid);
+      el('line', { x1: 0, x2: 10, y1: Y(yr), y2: Y(yr), stroke: 'rgba(27,27,27,.5)', 'stroke-width': 1 }, grid);
       var n = el('text', { x: 14, y: Y(yr) + 5, class: 'ww-label ww-label--year' }, grid);
       n.textContent = yr;
     }
@@ -248,7 +252,7 @@
     peak(svg, 'Vesuvio 1281', 0.80, 2008.3);
     label(svg, 'Berlin', 0.72, 2011.55, 'ww-label--region');
     label(svg, 'Müggelsee', 0.15, 2012.2, 'ww-label--water');
-    label(svg, 'Wannsee', 0.85, 2013.25, 'ww-label--water');
+    label(svg, 'Wannsee', 0.85, 2012.72, 'ww-label--water');
     label(svg, 'Hohe Tauern', 0.86, 2013.75, 'ww-label--region');
     peak(svg, 'Hochfeiler 3509', 0.91, 2014.75);
     label(svg, 'Potsdam', 0.86, 2017.2, 'ww-label--town');
@@ -295,7 +299,7 @@
   var trail = null;   // { path, progress, walker, len, samples }
   function drawTrail(svg, pts) {
     var d = spline(pts);
-    el('path', { d: d, fill: 'none', stroke: 'rgba(20,21,19,.75)', 'stroke-width': 8, 'stroke-linecap': 'round' }, svg);
+    el('path', { d: d, fill: 'none', stroke: 'rgba(255,255,255,.9)', 'stroke-width': 8, 'stroke-linecap': 'round' }, svg);
     el('path', { d: d, fill: 'none', stroke: 'var(--ww-trail)', 'stroke-width': 2.6, 'stroke-dasharray': '9 7', opacity: 0.75 }, svg);
     var prog = el('path', { d: d, fill: 'none', stroke: 'var(--ww-trail)', 'stroke-width': 3.6, 'stroke-linecap': 'round' }, svg);
     var len = prog.getTotalLength();
@@ -304,8 +308,8 @@
     var samples = [];
     for (var l = 0; l <= len; l += 5) { var p = prog.getPointAtLength(l); samples.push([l, p.x, p.y]); }
     var walker = el('g', {}, svg);
-    el('circle', { r: 11, fill: 'rgba(226,103,91,.25)' }, walker);
-    el('circle', { r: 6, fill: 'var(--ww-trail)', stroke: '#fff', 'stroke-width': 2 }, walker);
+    el('circle', { r: 11, fill: 'rgba(201,48,74,.25)' }, walker);
+    el('circle', { r: 6, fill: 'var(--ww-trail)', stroke: '#1B1B1B', 'stroke-width': 2 }, walker);
     // Start
     el('circle', { cx: pts[0].x, cy: pts[0].y, r: 7, fill: 'none', stroke: 'var(--ww-trail)', 'stroke-width': 3 }, svg);
     var st = el('text', { x: pts[0].x - 14, y: pts[0].y + 5, class: 'ww-label ww-label--town', 'text-anchor': 'end' }, svg);
@@ -334,10 +338,10 @@
       var p = pts.filter(function (q) { return q.s === s; })[0];
       var left = s.seite === 'links';
       // Pfosten und Wegmarke auf dem Weg
-      el('line', { x1: p.x, y1: p.y, x2: p.x + (left ? -gap : gap), y2: p.y, stroke: 'rgba(236,235,229,.6)', 'stroke-width': 2 }, svg);
-      if (s.typ === 'beruf') el('rect', { x: p.x - 6, y: p.y - 6, width: 12, height: 12, fill: 'var(--ww-trail)', stroke: '#fff', 'stroke-width': 2 }, svg);
-      else { el('circle', { cx: p.x, cy: p.y, r: 7.5, fill: 'var(--ww-panel)', stroke: '#fff', 'stroke-width': 1.5 }, svg);
-             el('circle', { cx: p.x, cy: p.y, r: 3.5, fill: 'none', stroke: '#fff', 'stroke-width': 1.5 }, svg); }
+      el('line', { x1: p.x, y1: p.y, x2: p.x + (left ? -gap : gap), y2: p.y, stroke: 'rgba(27,27,27,.6)', 'stroke-width': 2 }, svg);
+      if (s.typ === 'beruf') el('rect', { x: p.x - 6, y: p.y - 6, width: 12, height: 12, fill: 'var(--ww-trail)', stroke: '#1B1B1B', 'stroke-width': 2 }, svg);
+      else { el('circle', { cx: p.x, cy: p.y, r: 7.5, fill: '#fff', stroke: '#1B1B1B', 'stroke-width': 1.5 }, svg);
+             el('circle', { cx: p.x, cy: p.y, r: 3.5, fill: 'none', stroke: '#1B1B1B', 'stroke-width': 1.5 }, svg); }
 
       var room = left ? p.x - gap - 8 : G.W - p.x - gap - 8;
       var w = Math.min(room, G.W < 640 ? 170 : 270);
@@ -365,7 +369,7 @@
     var lastY = -99;
     D.laeufe.forEach(function (l, i) {
       // Läufe, die zeitlich dicht beieinanderliegen, leicht auseinanderrücken
-      var p = pointAtYear(Math.max(l.jahr, T(lastY + 27)));
+      var p = pointAtYear(Math.max(l.jahr, T(lastY + 34)));
       lastY = p.y;
       var b = html('button', 'ww-bib', mapEl);
       b.type = 'button';

@@ -20,8 +20,7 @@ selbst berechnet:
 
 Ergebnis ist die Datei fuehrer.js im selben Ordner. Sie enthält die
 Angaben aus fuehrer.json, die Umrisse und die Zahl der Lokalitäten.
-Anschließend zeichnet vorschau.py daraus die Vorschaubilder vorschau.svg und
-vorschau-schmal.svg für die Seite „Unterwegs“.
+Auch die kleine Karte auf der Startseite entsteht daraus (optimize/teile.py).
 
 Einen neuen Führer hinzufügen
 -----------------------------
@@ -217,6 +216,51 @@ def umriss(punkte, radius_km, schliessen_km, vereinfachen_km):
 # --------------------------------------------------------------------------- #
 # Hauptprogramm
 # --------------------------------------------------------------------------- #
+# --------------------------------------------------------------------------- #
+# Kartenprojektion (Lambert, dieselbe wie in werkstatt/grundkarte.py und index.html)
+# --------------------------------------------------------------------------- #
+def lambert(p):
+    """Liefert eine Funktion, die Länge/Breite in Karteneinheiten umrechnet."""
+    r = math.radians
+    n = math.log(math.cos(r(p["p1"])) / math.cos(r(p["p2"]))) / math.log(
+        math.tan(math.pi / 4 + r(p["p2"]) / 2) / math.tan(math.pi / 4 + r(p["p1"]) / 2))
+    f = math.cos(r(p["p1"])) * math.tan(math.pi / 4 + r(p["p1"]) / 2) ** n / n
+    rho0 = f / math.tan(math.pi / 4 + r(p["lat0"]) / 2) ** n
+    k = 6371 / p["km_je_einheit"]
+
+    def hin(lon, lat):
+        rho = f / math.tan(math.pi / 4 + r(lat) / 2) ** n
+        th = n * r(lon - p["lon0"])
+        return p["x0"] + k * rho * math.sin(th), p["y0"] - k * (rho0 - rho * math.cos(th))
+    return hin
+
+
+def plattkarte(nk):
+    """Einfache Projektion für eine Nebenkarte; die Mitte liegt in der Bildmitte."""
+    k = 111.2 / nk["km_je_einheit"]
+    c = math.cos(math.radians(nk["lat0"]))
+    return lambda lon, lat: (nk["b"] / 2 + (lon - nk["lon0"]) * k * c, nk["h"] / 2 - (lat - nk["lat0"]) * k)
+
+
+def verteilen(karten, g):
+    """Teilt die Karten auf: Hauptkarte Europa, Nebenkarten, außerhalb von beidem."""
+    hin = lambert(g["projektion"])
+    b0 = g["bilder"][0]
+    haupt, neben, aussen = [], {}, []
+    for k in karten:
+        nk = next((n for n in g["nebenkarten"]
+                   if 0 <= plattkarte(n)(*k["zentrum"])[0] <= n["b"] and 0 <= plattkarte(n)(*k["zentrum"])[1] <= n["h"]
+                   and abs(k["zentrum"][0] - n["lon0"]) < 60), None)
+        x, y = hin(*k["zentrum"]) if k["zentrum"][1] > -20 else (1e9, 1e9)
+        if nk:
+            neben.setdefault(nk["id"], []).append(k)
+        elif b0["x"] < x < b0["x"] + b0["b"] and b0["y"] < y < b0["y"] + b0["h"]:
+            haupt.append(k)
+        else:
+            aussen.append(k)
+    return haupt, neben, aussen
+
+
 def main():
     register = json.loads(REGISTER.read_text(encoding="utf-8"))
     karten_aus = []
@@ -266,13 +310,9 @@ def main():
     )
     print(f"Geschrieben: {AUSGABE.name} ({AUSGABE.stat().st_size / 1024:.1f} KB)")
 
-    # Zum Schluss die Vorschaubilder für die Seite „Unterwegs“ neu zeichnen
-    sys.path.insert(0, str(ORDNER))
-    sys.dont_write_bytecode = True  # keinen __pycache__-Ordner im Repo anlegen
-    import vorschau
-    for k in vorschau.verteilen(karten_aus, register["grundkarte"])[2]:
+    # Zum Schluss prüfen, ob jede Karte auf der Europakarte oder einer Nebenkarte liegt
+    for k in verteilen(karten_aus, register["grundkarte"])[2]:
         print(f"  ! {k['name']} liegt außerhalb der Karte und steht nur in der Liste (Nebenkarte anlegen)")
-    vorschau.zeichnen()
 
 
 if __name__ == "__main__":
