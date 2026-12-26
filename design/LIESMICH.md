@@ -8,10 +8,7 @@ Gemeinsames Aussehen der Website. `schichten.css` ist die einzige Stilvorlage, j
 | `muster/` | Signaturen der Schichten (SVG-Kacheln) |
 | `schrift/` | D-DIN und Fira Sans samt Lizenzen (SIL Open Font License) |
 | `bilder/` | Bilder der Startseite (WebP) |
-
-## Neuer Lignite-Lunedi auf der Startseite
-
-In `index.html` nach „Die drei neuesten Beiträge“ suchen. Den obersten `<a>`-Block kopieren, Link, Bild, Nummer, Datum und Titel anpassen, den untersten Block löschen.
+| `teile/` | gemeinsame Kopf- und Fußzeile der erzeugten Seiten |
 
 ## Achtung beim Nicepage-Export
 
