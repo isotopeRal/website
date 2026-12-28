@@ -359,3 +359,17 @@ figure + figure { margin-top: 24px; }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* ---------- Handy: flache Kopfzeile auf den Unterseiten ----------
+   Name und Menü in zwei Zeilen wie auf der Seite „Unterwegs“, ohne Bildmarken und Farbfelder.
+   Die Startseite hat keinen Namen in der Kopfzeile und bleibt, wie sie ist.
+   :where() hält die Regeln schwach, damit fuehrer.css und die Führerkarte Vorrang behalten. */
+@media (max-width: 760px) {
+  .kopf:where(:has(.logos .name)) { gap: 0; padding: 4px 16px 0; }
+  .logos:where(:has(.name)) a:not(.name) { display: none; }
+  .logos .name { min-height: 38px; margin-left: 0; white-space: nowrap; }
+  :where(.logos:has(.name)) ~ .menue { flex-wrap: nowrap; justify-content: space-between; gap: 14px; width: 100%; overflow-x: auto; font-size: 16.5px; scrollbar-width: none; }
+  :where(.logos:has(.name)) ~ .menue a { flex: none; min-height: 42px; }
+  :where(.logos:has(.name)) ~ .menue i { display: none; }
+  :where(.logos:has(.name)) ~ .schichtknopf { top: 0; right: 12px; border: 0; }
+}
