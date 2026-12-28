@@ -50,6 +50,28 @@ def einsetzen(site: Path) -> None:
     print(f"Kopf- und Fußzeile in {n} Seiten eingesetzt")
 
 
+def icons(site: Path) -> None:
+    """Setzt in jede Seite die Website-Icons (Tab-Leiste und Home-Bildschirm).
+
+    Die Dateien favicon.svg, favicon-32.png, favicon.ico und apple-touch-icon.png
+    liegen im Hauptordner. Seiten, die schon ein eigenes Icon haben, bleiben, wie sie sind.
+    """
+    n = 0
+    for seite in site.rglob("*.html"):
+        if "files" in seite.relative_to(site).parts:
+            continue
+        s = seite.read_text(encoding="utf-8")
+        if 'rel="icon"' in s or "</head>" not in s:
+            continue
+        w = "../" * (len(seite.relative_to(site).parts) - 1) or "./"
+        links = (f'<link rel="icon" href="{w}favicon.svg" type="image/svg+xml">\n'
+                 f'<link rel="icon" href="{w}favicon-32.png" sizes="32x32" type="image/png">\n'
+                 f'<link rel="apple-touch-icon" href="{w}apple-touch-icon.png">\n')
+        seite.write_text(s.replace("</head>", links + "</head>", 1), encoding="utf-8")
+        n += 1
+    print(f"Icons in {n} Seiten eingesetzt")
+
+
 # Ausschnitt der Karte auf der Startseite in Karteneinheiten: links, oben, Kantenlänge
 AUSSCHNITT = (340, 45, 840)
 

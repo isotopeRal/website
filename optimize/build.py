@@ -29,6 +29,7 @@ MAX_SIDE = 1920          # längste Bildkante in Pixel
 WEBP_QUALITY = 80
 RASTER_EXT = {".png", ".jpg", ".jpeg", ".gif"}
 SKIP_NAMES = {".git", ".github", ".DS_Store", "_site", "optimize", "node_modules"}
+ICON_PREFIXES = ("favicon", "apple-touch-icon")   # Icons im Hauptordner nicht umwandeln
 DOWNLOAD_DIR = "files"   # Ordner mit Downloads: Inhalte bleiben unangetastet
 
 
@@ -90,6 +91,8 @@ def optimize_images(site: Path) -> dict:
         if not p.is_file() or p.suffix.lower() not in RASTER_EXT:
             continue
         if in_downloads(site, p):                 # Downloads unangetastet lassen
+            continue
+        if p.parent == site and p.name.startswith(ICON_PREFIXES):   # Website-Icons bleiben PNG (iOS braucht PNG)
             continue
         size_in = p.stat().st_size
         out = None
@@ -319,6 +322,7 @@ def main():
     teile.fuehrerkarte(dst)
     teile.einsetzen(dst)
     rewrite_image_refs(dst, optimize_images(dst))
+    teile.icons(dst)
     optimize_css(dst)
     optimize_html(dst)
     (dst / ".nojekyll").touch()
