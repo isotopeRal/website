@@ -124,7 +124,7 @@ strong { font-weight: 600; }
   align-items: center;
   justify-content: space-between;
   gap: 4px 32px;
-  padding: 12px var(--rand) 12px calc(var(--saeule) + var(--rand));
+  padding: 12px calc(var(--rand) + var(--ausgleich, 0px)) 12px calc(var(--saeule) + var(--rand));   /* --ausgleich: siehe ansicht.js */
 }
 .logos { display: flex; align-items: center; gap: 2px; }
 .logos a { display: flex; align-items: center; min-height: 48px; }
@@ -360,16 +360,16 @@ figure + figure { margin-top: 24px; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-/* ---------- Handy: flache Kopfzeile auf den Unterseiten ----------
-   Name und Menü in zwei Zeilen wie auf der Seite „Unterwegs“, ohne Bildmarken und Farbfelder.
+/* ---------- Handy und schmale Fenster: flache Kopfzeile auf den Unterseiten ----------
+   Name und Menü in zwei Zeilen, ohne Bildmarken und Farbfelder; gilt auch für die Seite „Unterwegs“.
    Die Startseite hat keinen Namen in der Kopfzeile und bleibt, wie sie ist.
-   :where() hält die Regeln schwach, damit fuehrer.css und die Führerkarte Vorrang behalten. */
-@media (max-width: 760px) {
-  .kopf:where(:has(.logos .name)) { gap: 0; padding: 4px 16px 0; }
+   :where() hält die Regeln schwach, damit fuehrer.css Vorrang behält. */
+@media (max-width: 899px) {
+  .kopf:where(:has(.logos .name)) { position: relative; gap: 0; padding: 4px calc(16px + var(--ausgleich, 0px)) 0 16px; }
   .logos:where(:has(.name)) a:not(.name) { display: none; }
   .logos .name { min-height: 38px; margin-left: 0; white-space: nowrap; }
   :where(.logos:has(.name)) ~ .menue { flex-wrap: nowrap; justify-content: space-between; gap: 14px; width: 100%; overflow-x: auto; font-size: 16.5px; scrollbar-width: none; }
   :where(.logos:has(.name)) ~ .menue a { flex: none; min-height: 42px; }
   :where(.logos:has(.name)) ~ .menue i { display: none; }
-  :where(.logos:has(.name)) ~ .schichtknopf { top: 0; right: 12px; border: 0; }
+  :where(.logos:has(.name)) ~ .schichtknopf { position: absolute; top: 0; right: calc(12px + var(--ausgleich, 0px)); border: 0; }
 }

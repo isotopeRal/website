@@ -12,7 +12,7 @@
 /* Übersicht aller Führer im gemeinsamen Design (design/schichten.css), Schicht „Sand“.
    Große Bildschirme: links die Liste, rechts Steckbrief und Nebenkarte, dazwischen die Karte über die ganze Fläche.
    Unter 900 px Breite: Karte oben, Liste unten, der Steckbrief kommt als Blatt von unten. */
-:root{--matt:var(--grau); --meer:#bed8e8; --gebietsrand:var(--tinte); --strich:2.5px solid var(--tinte); --links:360px; --rechts:320px}
+:root{--matt:var(--grau); --meer:#bed8e8; --gebietsrand:var(--tinte); --strich:2.5px solid var(--tinte); --links:360px; --rechts:320px; --ausgleich:var(--leiste,0px)}   /* --ausgleich: Seite ohne Bildlaufleiste, siehe design/ansicht.js */
 [data-schicht="nacht"]{--meer:#192635; --gebietsrand:#ffe0a3}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -89,13 +89,6 @@ h1{font-size:36px;line-height:1.02;letter-spacing:0;margin:0 0 16px 10px}
 @media (min-width:900px) and (max-width:1240px){:root{--links:300px;--rechts:276px}h1{font-size:31px}.nk{width:190px}}
 
 @media (max-width:899px){
-  /* Kopfzeile kompakt: Name und Menü, ohne Bildmarken */
-  .kopf{gap:0;padding:4px 16px 0}
-  .logos a:not(.name){display:none}
-  .logos .name{min-height:38px;margin-left:0}
-  .menue{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:14px;overflow-x:auto;font-size:16.5px;scrollbar-width:none}
-  .menue a{flex:none;min-height:42px}
-  .menue i{display:none}
   .band-kopf{height:10px}
   .app{display:grid;grid-template-rows:55% 45%}
   #map{position:relative;inset:auto}
@@ -123,7 +116,6 @@ h1{font-size:36px;line-height:1.02;letter-spacing:0;margin:0 0 16px 10px}
   h1{font-size:21px}
 }
 [data-schicht="nacht"] .card .abb img{filter:brightness(.88)}
-@media (max-width:899px){.schichtknopf{top:0;right:12px;border:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>

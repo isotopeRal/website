@@ -12,6 +12,14 @@
   function setzen(s) { wurzel.dataset.schicht = s; wurzel.dataset.theme = s === 'nacht' ? 'dark' : 'light'; }
   setzen(soll());
 
+  // Breite der Bildlaufleiste: Kartenseiten haben keine und rücken ihre Kopfzeile um dieses Maß ein (--ausgleich),
+  // damit Menü und Umschalter beim Seitenwechsel nicht springen. Bei eingeblendeten Leisten (Handy, Trackpad) ist sie 0.
+  var probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;top:-99px;width:50px;height:50px;overflow:scroll';
+  wurzel.appendChild(probe);
+  wurzel.style.setProperty('--leiste', probe.offsetWidth - probe.clientWidth + 'px');
+  probe.remove();
+
   var SONNE = '<circle cx="12" cy="12" r="4.6"/><path d="M12 1.5v3.2M12 19.3v3.2M1.5 12h3.2M19.3 12h3.2M4.6 4.6l2.2 2.2M17.2 17.2l2.2 2.2M4.6 19.4l2.2-2.2M17.2 6.800l2.2-2.2"/>';
   var MOND = '<path d="M20 14.6A8.600 8.600 0 0 1 9.400 4 8.600 8.600 0 1 0 20 14.600Z"/>';
   var knopf;
