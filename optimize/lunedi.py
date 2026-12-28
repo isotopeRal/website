@@ -298,7 +298,7 @@ def bauen(site: Path) -> None:
             f'<ul class="titelliste">\n{liste(darin, "blog/")}\n</ul>\n</div>\n</section>'
         )
     n = beitraege[0]
-    werte = kopf_und_fuss(site, "", "floez")
+    werte = kopf_und_fuss(site, "./", "floez")
     # Anreißer: erster Absatz; ist er sehr kurz, kommt der zweite dazu
     saetze = [re.sub(r"<[^>]+>", "", x) for x in re.findall(r"<p[^>]*>(?!<a class)(.*?)</p>", text_zu_html(n, site, nummern), re.S)]
     anreisser = saetze[0] if saetze else ""
