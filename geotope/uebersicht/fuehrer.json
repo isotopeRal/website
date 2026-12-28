@@ -592,6 +592,81 @@
           }
         }
       ]
+    },
+    {
+      "id": "schweden",
+      "name": "Schweden",
+      "titel": "Schweden geologisch",
+      "seite": "schweden/",
+      "text": "Alaunschiefer bei Andrarum, Kreideschollen bei Malmö, Basaltkuppen am Ringsjön, Riffkalke am Siljan und die Decken Jämtlands – 200 Stellen aus Hennigs Schonen-Führer von 1900, seinem Kreide-Führer von 1910 und dem Kongressführer von Thorslund und Jaanusson von 1960, mit Originaltext, deutscher Übersetzung und geologischer Karte der SGU.",
+      "kurztitel": "Drei Führer von Schonen bis Jämtland",
+      "kurztext": "Alaunschiefer, Kreideschollen, Basaltkuppen, Riffkalke und Deckenstapel aus drei alten Führern.",
+      "wahrzeichen": "wahrzeichen/schweden.svg",
+      "neben": [
+        84,
+        -70
+      ],
+      "bild": {
+        "datei": "bilder/schweden.webp",
+        "text": "Fig. 27: Skarvenäs auf Kullen, östlich von Ablahamn",
+        "foto": true
+      },
+      "fuehrer": [
+        {
+          "id": "hennig1900",
+          "kurz": "Hennig 1900",
+          "titel": "Geologischer Führer durch Schonen",
+          "autor": "A. Hennig",
+          "jahr": 1900,
+          "link": "schweden/",
+          "punkte": {
+            "datei": "schweden/index.html",
+            "skript": "svdata",
+            "liste": "rows",
+            "lat": "la",
+            "lon": "lo",
+            "ohne": {
+              "j00": 0
+            }
+          }
+        },
+        {
+          "id": "hennig1910",
+          "kurz": "Hennig 1910",
+          "titel": "Führer durch die Kreide Schwedens (Guide pour le terrain crétacé de la Suède)",
+          "autor": "A. Hennig",
+          "jahr": 1910,
+          "link": "schweden/",
+          "punkte": {
+            "datei": "schweden/index.html",
+            "skript": "svdata",
+            "liste": "rows",
+            "lat": "la",
+            "lon": "lo",
+            "ohne": {
+              "j10": 0
+            }
+          }
+        },
+        {
+          "id": "thorslund1960",
+          "kurz": "Thorslund & Jaanusson 1960",
+          "titel": "The Cambrian, Ordovician, and Silurian in Västergötland, Närke, Dalarna, and Jämtland",
+          "autor": "P. Thorslund, V. Jaanusson",
+          "jahr": 1960,
+          "link": "schweden/",
+          "punkte": {
+            "datei": "schweden/index.html",
+            "skript": "svdata",
+            "liste": "rows",
+            "lat": "la",
+            "lon": "lo",
+            "ohne": {
+              "j60": 0
+            }
+          }
+        }
+      ]
     }
   ]
 }
