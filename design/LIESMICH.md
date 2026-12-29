@@ -41,6 +41,10 @@ Art- und Kapitelfarben (`--c-…`, `--r1` …) stehen weiter im Führer selbst, 
 
 Die App [MinGuru](https://github.com/isotopeRal/MinGuru) liegt in einem eigenen Repo, lädt aber `ansicht.js`, `schichten.css`, Schriften, Muster und Logos von hier. Änderungen an Farben und Schriften wirken deshalb auch dort. Diese Dateien bitte nicht umbenennen. Die Kopfzeile steht in MinGuru noch einmal (`quellen/template.html`); bei einem neuen Menüpunkt dort nachziehen.
 
+## KartGuru
+
+Die Rennauswertung [KartGuru](https://github.com/isotopeRal/KartGuru) liegt ebenfalls in einem eigenen Repo und lädt das Design wie MinGuru von hier. Der Helm in der Kopfzeile führt dorthin. Auch in KartGuru steht die Kopfzeile noch einmal (`index.html`); bei einem neuen Menüpunkt dort nachziehen.
+
 ## Nicepage
 
 Die Website braucht Nicepage nicht mehr. Bitte keinen Nicepage-Export mehr hochladen, er würde die neuen Seiten überschreiben.
