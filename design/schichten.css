@@ -129,8 +129,8 @@ strong { font-weight: 600; }
 .logos { display: flex; align-items: center; gap: 2px; }
 .logos a { display: flex; align-items: center; min-height: 48px; }
 .logos img { width: auto; height: 48px; }
-.logos a:nth-child(3) img { height: 42px; }   /* MinGuru */
-.logos .helm { padding: 0 5px; }              /* KartGuru: Zeichnung statt Bild, passt sich der Nachtschicht an */
+/* MinGuru und KartGuru: Zeichnungen statt Bilder, sie passen sich der Nachtschicht an */
+.logos .kristall, .logos .helm { padding: 0 5px; }
 
 .menue { display: flex; flex-wrap: wrap; gap: 0 28px; font: 400 19px/1.2 var(--din); }
 .menue a { display: flex; align-items: center; gap: 9px; min-height: 44px; color: var(--tinte); text-decoration: none; }
