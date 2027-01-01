@@ -667,6 +667,99 @@
           }
         }
       ]
+    },
+    {
+      "id": "norwegen",
+      "name": "Norwegen",
+      "titel": "Norwegen geologisch",
+      "seite": "norwegen/",
+      "text": "Quicktonrutschungen von Oslo bis ins Namdalen, die Mineralinseln des Langesundsfjords, Karbonatite von Fen, der Deckenstapel zwischen Finse und Bergen und die Laven von Telemark – 205 Stellen aus vier Führern zum Geologenkongress 1960, auf Deutsch, mit heutigem Zustand und geologischen Karten der NGU.",
+      "kurztitel": "Vier Führer vom Namdalen bis Larvik",
+      "kurztext": "Quicktonrutschungen, Mineralinseln, Deckenstapel und uralte Laven aus vier Führern von 1960.",
+      "wahrzeichen": "wahrzeichen/norwegen.svg",
+      "neben": [
+        -95,
+        -45
+      ],
+      "bild": {
+        "datei": "bilder/norwegen.webp",
+        "text": "Festgesteinskarte 1 : 250 000 um Seljord und Rjukan (NGU, NLOD)",
+        "foto": false
+      },
+      "fuehrer": [
+        {
+          "id": "rosenqvist1960",
+          "kurz": "Rosenqvist 1960",
+          "titel": "Marine clays and quick clay slides in South and Central Norway",
+          "autor": "I. Th. Rosenqvist",
+          "jahr": 1960,
+          "link": "norwegen/",
+          "punkte": {
+            "datei": "norwegen/index.html",
+            "skript": "nodata",
+            "liste": "rows",
+            "lat": "la",
+            "lon": "lo",
+            "ohne": {
+              "jq": 0
+            }
+          }
+        },
+        {
+          "id": "oftedal1960",
+          "kurz": "Oftedal u. a. 1960",
+          "titel": "The Larvik–Langesund and the Fen areas",
+          "autor": "I. W. Oftedal, S. Bergstøl, S. Svinndal",
+          "jahr": 1960,
+          "link": "norwegen/",
+          "punkte": {
+            "datei": "norwegen/index.html",
+            "skript": "nodata",
+            "liste": "rows",
+            "lat": "la",
+            "lon": "lo",
+            "ohne": {
+              "jl": 0
+            }
+          }
+        },
+        {
+          "id": "kvale1960",
+          "kurz": "Kvale 1960",
+          "titel": "The nappe area of the Caledonides in Western Norway",
+          "autor": "A. Kvale",
+          "jahr": 1960,
+          "link": "norwegen/",
+          "punkte": {
+            "datei": "norwegen/index.html",
+            "skript": "nodata",
+            "liste": "rows",
+            "lat": "la",
+            "lon": "lo",
+            "ohne": {
+              "jw": 0
+            }
+          }
+        },
+        {
+          "id": "dons1960",
+          "kurz": "Dons 1960",
+          "titel": "The stratigraphy of supracrustal rocks, granitization and tectonics in the Precambrian Telemark area",
+          "autor": "J. A. Dons",
+          "jahr": 1960,
+          "link": "norwegen/",
+          "punkte": {
+            "datei": "norwegen/index.html",
+            "skript": "nodata",
+            "liste": "rows",
+            "lat": "la",
+            "lon": "lo",
+            "ohne": {
+              "jd": 0
+            }
+          }
+        }
+      ]
     }
   ]
 }
