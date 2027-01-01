@@ -6,9 +6,9 @@ Heutige Geotope für den Schweden-Führer
 Was das Skript macht
 --------------------
 Die SGU (Schwedens Geologischer Dienst) veröffentlicht ihre „Geologiskt intressanta
-platser“ als GeoPackage (Lizenz CC0). Dieses Skript liest die Datei, behält nur die
-Geotope in den Gebieten des Führers und schreibt sie nach geotope.js. Die Seite zeigt
-sie dann sofort an und muss sie nicht mehr beim Besuch von der SGU laden.
+platser“ als GeoPackage (Lizenz CC0). Dieses Skript liest die Datei und die deutschen
+Übersetzungen aus geotope_de.json und schreibt beides zusammen nach geotope.js.
+Diese Datei lädt die Seite schweden/index.html.
 
 So geht es
 ----------
@@ -17,19 +17,19 @@ So geht es
   2. python3 geotope_umwandeln.py geologiskt-intressanta-platser.gpkg
   3. geotope.js hochladen.
 
+Kommen bei der SGU neue Geotope dazu, erscheinen sie zuerst mit dem schwedischen Text.
+Das Skript nennt ihre Nummern; die Übersetzung trägt man in geotope_de.json nach
+(gleicher Aufbau wie die vorhandenen Einträge) und startet das Skript noch einmal.
+
 Es braucht nur Python 3, keine zusätzlichen Pakete.
 """
 import json
 import math
+import re
 import sqlite3
 import struct
 import sys
-from datetime import date
 from pathlib import Path
-
-# Gebiete des Führers: [West, Süd, Ost, Nord] – Schonen, Västergötland und Närke, Dalarna, Jämtland
-GEBIETE = [(12.38, 55.25, 14.95, 56.55), (12.35, 58.0, 15.6, 59.25), (13.9, 60.5, 15.75, 61.45), (13.3, 62.4, 15.3, 63.75)]
-
 
 def sweref_zu_wgs(nord, ost):
     """Rechnet SWEREF 99 TM (EPSG:3006) in Breite und Länge um (Formeln von Lantmäteriet)."""
@@ -95,39 +95,77 @@ def mitte(blob):
     return (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
 
 
+def sauber(text):
+    """Räumt Leerzeichen auf; Zeilenumbrüche der SGU bleiben als Absätze erhalten."""
+    absaetze = [re.sub(r"[ \t\xa0]+", " ", a).strip() for a in re.split(r"\s*\n\s*", text or "")]
+    return "\n".join(a for a in absaetze if a)
+
+
+def eintrag(r, la, lo, de):
+    """Baut aus einer Zeile der SGU-Tabelle (r) und der Übersetzung (de) einen Eintrag für die Seite."""
+    kurz_sv, lang_sv = sauber(r.get("sammanfattande_beskrivning_sve")), sauber(r.get("geologisk_beskrivning"))
+    # Oft steht derselbe Text in beiden Feldern, dann genügt einer
+    gleich = kurz_sv.split() == lang_sv.split() or not lang_sv
+    original = [kurz_sv] if gleich else [t for t in (kurz_sv, lang_sv) if t]
+    g = {
+        "i": r["plats_id"].strip("{}"),                 # Nummer der SGU
+        "n": de.get("name") or r["platsens_namn"].strip(),   # Name auf Deutsch
+        "la": round(la, 5), "lo": round(lo, 5),
+        "c": (r.get("kommun") or "").replace(" | ", ", "),   # Gemeinde
+        "l": (r.get("lan") or "").replace(" | ", ", "),      # Provinz (län)
+        "th": r.get("geologiskt_tema") or "",
+        "pi": r.get("primart_intresse") or "",
+        "s": r.get("skyddsform") or "",
+        "sv": original,                                 # schwedischer Originaltext
+    }
+    if g["n"] != r["platsens_namn"].strip():
+        g["o"] = r["platsens_namn"].strip()             # Name bei der SGU
+    if de:
+        # Gibt es eine Kurzfassung, steht sie im Steckbrief und der ganze Text im Fenster
+        g["b"] = de.get("kurz") or de["text"].replace(" ¶ ", "\n")
+        if de.get("kurz"):
+            g["v"] = de["text"].replace(" ¶ ", "\n")
+        for ziel, feld in (("z", "zugang"), ("r", "vorsicht"), ("a", "alter"), ("t", "art"), ("e", "alter_kuerzel")):
+            if de.get(feld):
+                g[ziel] = de[feld]
+        if de.get("betrieb"):
+            g["w"] = 1
+    # Fotos liegen auf dem Server der SGU; fremde Bilder (Luftbild von Google) bleiben draußen
+    fotos = []
+    for n in "123":
+        adresse, wer = (r.get("bild" + n) or "").strip(), (r.get("fotograf" + n) or "").strip()
+        if adresse.startswith("https://resource.sgu.se/") and "Google" not in wer:
+            fotos.append([adresse, de.get("bild" + n) or sauber(r.get("bildtext" + n)), wer or "SGU"])
+    if fotos:
+        g["f"] = fotos
+    return g
+
+
 def main(datei):
+    ordner = Path(__file__).resolve().parent
+    uebersetzt = json.loads((ordner / "geotope_de.json").read_text(encoding="utf-8"))
     db = sqlite3.connect(f"file:{Path(datei).resolve()}?mode=ro", uri=True)
     db.row_factory = sqlite3.Row
-    tabellen = [r[0] for r in db.execute("select table_name from gpkg_contents where data_type='features'")]
-    # Die vollständigen Tabellen benutzen; die „enkel“-Fassungen enthalten dieselben Orte mit weniger Feldern
-    tabellen = [t for t in tabellen if "enkel" not in t] or tabellen
-    eintraege = {}
-    for t in tabellen:
+    liste, stand = [], ""
+    # Die „enkel“-Tabellen der Datei enthalten dieselben Orte mit weniger Feldern und werden nicht gebraucht
+    for t in ("geoplats_punkt", "geoplats_yta"):
         geom = db.execute("select column_name from gpkg_geometry_columns where table_name=?", (t,)).fetchone()[0]
+        stand = max(stand, db.execute("select last_change from gpkg_contents where table_name=?", (t,)).fetchone()[0][:10])
         for z in db.execute(f'select * from "{t}"'):
-            r = {k.lower(): z[k] for k in z.keys()}
-            if not z[geom] or not r.get("platsens_namn"):
-                continue
-            ost, nord = mitte(z[geom])
+            r = dict(z)
+            ost, nord = mitte(r.pop(geom))
             la, lo = sweref_zu_wgs(nord, ost)
-            if not any(w <= lo <= e and s <= la <= n for w, s, e, n in GEBIETE):
-                continue
-            nr = str(r.get("plats_id") or f"{t}-{r.get('id', '')}")
-            en, sv = r.get("sammanfattande_beskrivning_eng") or "", r.get("sammanfattande_beskrivning_sve") or ""
-            eintraege[nr] = {
-                "i": nr, "n": r["platsens_namn"].strip(), "la": round(la, 5), "lo": round(lo, 5), "c": r.get("kommun") or "",
-                "th": r.get("geologiskt_tema") or "", "pi": r.get("primart_geologiskt_intresse") or r.get("primart_intresse") or "",
-                "s": r.get("skyddsform") or "", "en": en.strip(), "sv": "" if en.strip() else sv.strip(),
-            }
-    liste = sorted(eintraege.values(), key=lambda g: -g["la"])
-    if not liste:
-        sys.exit("Keine Geotope gefunden – ist es die richtige Datei?")
-    ziel = Path(__file__).resolve().parent / "geotope.js"
+            de = uebersetzt.get(r["plats_id"], {})
+            if not de:
+                print("Noch ohne Übersetzung:", r["plats_id"], r["platsens_namn"])
+            liste.append(eintrag(r, la, lo, de))
+    liste.sort(key=lambda g: (-g["la"], g["lo"]))
+    ziel = ordner / "geotope.js"
     ziel.write_text(
         "// Heutige Geotope der SGU („Geologiskt intressanta platser“, CC0), erzeugt von geotope_umwandeln.py\n"
-        "window.SV_GEOTOPE=" + json.dumps({"stand": date.today().isoformat(), "items": liste}, ensure_ascii=False, separators=(",", ":")) + ";\n",
+        "window.SV_GEOTOPE=" + json.dumps({"stand": stand, "items": liste}, ensure_ascii=False, separators=(",", ":")) + ";\n",
         encoding="utf-8")
-    print(f"{len(liste)} Geotope geschrieben: {ziel}")
+    print(f"{len(liste)} Geotope geschrieben (Datenstand {stand}): {ziel}")
 
 
 if __name__ == "__main__":
